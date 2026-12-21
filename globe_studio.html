@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, initial-scale=1.0" />
+<title>Globe Documentary Studio v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+<link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px; height: 720px; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #0b1322 0%, #03060c 68%, #000 100%);
+    font-family: 'Oswald', 'Segoe UI', system-ui, sans-serif;
+    color: #f8fafc;
+  }
+  #map {
+    position: absolute; inset: 0; width: 1280px; height: 720px;
+    filter: contrast(1.07) saturate(0.84) brightness(0.92);
+  }
+  #map.dimmed { filter: contrast(1.06) saturate(0.42) brightness(0.40); }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 46%, rgba(0,0,0,0.74) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0.44) 0%, transparent 18%, transparent 76%, rgba(0,0,0,0.74) 100%);
+  }
+  #film-grain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 38; opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+  #overlay-svg {
+    position: absolute; inset: 0; width: 1280px; height: 720px;
+    pointer-events: none; z-index: 10;
+  }
+  .hud-top-left {
+    position: absolute; top: 28px; left: 40px; z-index: 20;
+    display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+    background: rgba(8, 12, 20, 0.84); border-left: 3px solid #ef4444; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 1.4px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+  }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+  #act-pill {
+    position: absolute; top: 28px; right: 40px; z-index: 20;
+    padding: 8px 14px; background: rgba(8, 12, 20, 0.84);
+    border: 1px solid rgba(245, 158, 11, 0.45); border-right: 3px solid #f59e0b; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 1.5px; color: #f59e0b; text-transform: uppercase; opacity: 0;
+  }
+  .hud-bottom-left {
+    position: absolute; bottom: 36px; left: 40px; z-index: 20;
+    border-left: 4px solid #f59e0b; padding-left: 16px;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.95);
+  }
+  .hud-sub {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 2.5px; color: #f59e0b; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .hud-title {
+    font-size: 36px; font-weight: 700; letter-spacing: 1.6px; line-height: 1.05;
+    color: #fff; text-transform: uppercase;
+  }
+  .hud-coords {
+    margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    color: rgba(226, 232, 240, 0.82); letter-spacing: 1px;
+  }
+  #timeline-pill {
+    position: absolute; bottom: 36px; right: 40px; z-index: 22;
+    display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+    background: rgba(8, 12, 20, 0.88);
+    border: 1px solid rgba(245, 158, 11, 0.55); border-right: 4px solid #f59e0b;
+    border-radius: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.68); opacity: 0;
+  }
+  #tl-year { font-size: 28px; font-weight: 700; color: #f59e0b; letter-spacing: 1.5px; line-height: 1; }
+  #tl-sep { width: 1px; height: 26px; background: rgba(255,255,255,0.22); }
+  #tl-detail { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: #f8fafc; letter-spacing: 1.2px; text-transform: uppercase; }
+
+  .photo-card {
+    position: absolute; top: 104px; z-index: 25; width: 390px; padding: 12px 12px 18px;
+    background: linear-gradient(155deg, #f6f1e6 0%, #ebe2cf 100%); color: #1c1917;
+    border-radius: 3px; box-shadow: 0 26px 56px rgba(0,0,0,0.85), 0 0 0 1px rgba(0,0,0,0.22);
+    transform-origin: center center; opacity: 0; pointer-events: none;
+  }
+  .photo-card.slot-left { left: 54px; }
+  .photo-card.slot-right { right: 54px; }
+  .photo-card.slot-center { left: 445px; }
+  .photo-card .pushpin {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff6b6b, #b91c1c 70%, #7f1d1d);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.35);
+  }
+  .photo-card .photo-frame { width: 100%; height: 242px; overflow: hidden; background: #141418; border: 1px solid #d1c4aa; }
+  .photo-card img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) sepia(0.14); }
+  .photo-card .photo-fallback {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 40%, #27272a, #09090b);
+    color: #a1a1aa; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 1.5px;
+  }
+  .photo-card .caption-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 11px; padding: 0 3px; gap: 8px; }
+  .photo-card .cap-title { font-size: 17px; font-weight: 700; letter-spacing: 0.8px; color: #1c1917; text-transform: uppercase; }
+  .photo-card .cap-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; white-space: nowrap; color: #b91c1c; border: 1.5px solid #b91c1c; padding: 1px 6px; border-radius: 2px; }
+  .photo-card .cap-sub { margin-top: 4px; padding: 0 3px; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12.5px; color: #57534e; font-weight: 500; line-height: 1.35; }
+
+  #photo-full {
+    position: absolute; inset: 0; z-index: 27; background: #05070c; overflow: hidden;
+    opacity: 0; pointer-events: none;
+  }
+  #photo-full .pf-img-wrap { position: absolute; inset: 0; transform-origin: center center; }
+  #photo-full img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) saturate(0.78) brightness(0.84); }
+  #photo-full .pf-fallback {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #1f2937 0%, #06090f 75%);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; letter-spacing: 3px; color: #94a3b8;
+  }
+  #photo-full .pf-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 25%, rgba(0,0,0,0.88) 100%);
+  }
+  #photo-full .pf-meta {
+    position: absolute; left: 56px; bottom: 54px; right: 56px;
+    border-left: 5px solid #ef4444; padding-left: 20px;
+  }
+  #pf-tag { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #f59e0b; letter-spacing: 2.5px; text-transform: uppercase; }
+  #pf-title { font-size: 46px; font-weight: 700; color: #fff; letter-spacing: 1.6px; text-transform: uppercase; margin-top: 4px; }
+  #pf-sub { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 18px; color: #e2e8f0; margin-top: 6px; max-width: 820px; }
+
+  #press-card {
+    position: absolute; top: 128px; z-index: 28; width: 470px; padding: 20px 24px 24px;
+    background: linear-gradient(160deg, #f0e9d8 0%, #e2d7bf 100%); color: #18181b;
+    border-radius: 3px; box-shadow: 0 28px 62px rgba(0,0,0,0.86), inset 0 0 28px rgba(120,95,60,0.20);
+    border-top: 4px solid #18181b; opacity: 0; pointer-events: none;
+  }
+  #press-card.pos-left { left: 54px; right: auto; }
+  #press-card.pos-right { right: 54px; left: auto; }
+  #press-card.pos-center { left: 405px; right: auto; }
+  #press-card .press-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #27272a; padding-bottom: 8px; margin-bottom: 14px; }
+  #press-paper { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; }
+  #press-year { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #18181b; color: #f4efe4; padding: 2px 8px; }
+  #press-headline { font-family: 'Playfair Display', Georgia, serif; font-size: 27px; font-weight: 900; line-height: 1.24; color: #111; }
+  #press-headline .hl-wrap { background: linear-gradient(90deg, rgba(250,204,21,0.78) var(--hl, 0%), transparent var(--hl, 0%)); padding: 0 3px; border-radius: 2px; }
+  #press-lines { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(24,24,27,0.28); display: flex; flex-direction: column; gap: 6px; opacity: 0.24; }
+  #press-lines span { display: block; height: 5px; background: #27272a; border-radius: 2px; }
+
+  #quote-card {
+    position: absolute; inset: 0; z-index: 29; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 48%, rgba(10,14,22,0.82) 0%, rgba(3,5,10,0.92) 100%);
+    opacity: 0; pointer-events: none; padding: 80px 140px;
+  }
+  .quote-inner { max-width: 920px; text-align: center; }
+  .quote-mark { font-family: 'Playfair Display', serif; font-size: 92px; line-height: 0.6; color: #f59e0b; opacity: 0.85; margin-bottom: 18px; }
+  #quote-text { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 40px; font-weight: 700; line-height: 1.32; color: #f8fafc; }
+  #quote-author {
+    margin-top: 26px; font-family: 'JetBrains Mono', monospace; font-size: 14px;
+    font-weight: 700; letter-spacing: 2.8px; color: #f59e0b; text-transform: uppercase;
+  }
+
+  #stat-card {
+    position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(5, 8, 14, 0.72); opacity: 0; pointer-events: none;
+  }
+  #stat-value { font-size: 112px; font-weight: 700; letter-spacing: 3px; line-height: 1; color: #ef4444; text-shadow: 0 12px 38px rgba(0,0,0,0.85); }
+  #stat-bar { width: 120px; height: 4px; background: #ef4444; margin: 18px 0 14px; }
+  #stat-label { font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 700; letter-spacing: 3.2px; color: #f8fafc; text-transform: uppercase; text-align: center; max-width: 820px; }
+
+  #chapter-overlay {
+    position: absolute; inset: 0; z-index: 34; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #111827 0%, #05070c 72%, #000 100%);
+    opacity: 0; pointer-events: none;
+  }
+  #chap-act { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; letter-spacing: 5px; color: #f59e0b; text-transform: uppercase; }
+  #chap-line { width: 96px; height: 3px; background: #ef4444; margin: 16px 0 18px; }
+  #chap-title { font-size: 68px; font-weight: 700; letter-spacing: 3.5px; color: #fff; text-transform: uppercase; text-align: center; max-width: 1000px; line-height: 1.08; }
+
+  #fade-black { position: absolute; inset: 0; background: #000; z-index: 40; pointer-events: none; opacity: 0; }
+</style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="vignette"></div>
+
+  <svg id="overlay-svg" viewBox="0 0 1280 720">
+    <defs>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="3.5" result="blur" />
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+    <g id="layer-zones"></g>
+    <g id="layer-routes"></g>
+    <g id="layer-strings"></g>
+    <g id="layer-pins"></g>
+  </svg>
+
+  <div class="hud-top-left"><span class="rec-dot"></span><span id="case-text">CASE FILE • SATELLITE RECONSTRUCTION</span></div>
+  <div id="act-pill">ACT I</div>
+
+  <div class="hud-bottom-left">
+    <div class="hud-sub" id="loc-sub">GLOBAL TRACKING</div>
+    <div class="hud-title" id="loc-title">PLANET EARTH</div>
+    <div class="hud-coords" id="loc-coords">0.0000° N, 0.0000° W</div>
+  </div>
+
+  <div id="timeline-pill">
+    <div id="tl-year">1986</div>
+    <div id="tl-sep"></div>
+    <div id="tl-detail">NOV 18 • 21:14</div>
+  </div>
+
+  <div id="photo-left" class="photo-card slot-left">
+    <div class="pushpin"></div>
+    <div class="photo-frame"><div class="photo-fallback">EVIDENCE PHOTO</div></div>
+    <div class="caption-row"><div class="cap-title"></div><div class="cap-tag"></div></div>
+    <div class="cap-sub"></div>
+  </div>
+  <div id="photo-right" class="photo-card slot-right">
+    <div class="pushpin"></div>
+    <div class="photo-frame"><div class="photo-fallback">EVIDENCE PHOTO</div></div>
+    <div class="caption-row"><div class="cap-title"></div><div class="cap-tag"></div></div>
+    <div class="cap-sub"></div>
+  </div>
+  <div id="photo-center" class="photo-card slot-center">
+    <div class="pushpin"></div>
+    <div class="photo-frame"><div class="photo-fallback">EVIDENCE PHOTO</div></div>
+    <div class="caption-row"><div class="cap-title"></div><div class="cap-tag"></div></div>
+    <div class="cap-sub"></div>
+  </div>
+
+  <div id="photo-full">
+    <div class="pf-img-wrap" id="pf-img-wrap"><div class="pf-fallback">ARCHIVAL PHOTO</div></div>
+    <div class="pf-shade"></div>
+    <div class="pf-meta">
+      <div id="pf-tag">ARCHIVE</div>
+      <div id="pf-title">TITLE</div>
+      <div id="pf-sub"></div>
+    </div>
+  </div>
+
+  <div id="press-card" class="pos-left">
+    <div class="press-top"><div id="press-paper">ARCHIVAL PRESS</div><div id="press-year">1986</div></div>
+    <div id="press-headline"></div>
+    <div id="press-lines"><span style="width:94%"></span><span style="width:86%"></span><span style="width:68%"></span></div>
+  </div>
+
+  <div id="quote-card">
+    <div class="quote-inner">
+      <div class="quote-mark">“</div>
+      <div id="quote-text"></div>
+      <div id="quote-author"></div>
+    </div>
+  </div>
+
+  <div id="stat-card">
+    <div id="stat-value"></div>
+    <div id="stat-bar"></div>
+    <div id="stat-label"></div>
+  </div>
+
+  <div id="chapter-overlay">
+    <div id="chap-act">ACT I</div>
+    <div id="chap-line"></div>
+    <div id="chap-title">THE BEGINNING</div>
+  </div>
+
+  <div id="film-grain"></div>
+  <div id="fade-black"></div>
+
+<script>
+  const COLORS = {
+    red:  { hex: '#ef4444', soft: 'rgba(239,68,68,0.26)', bright: '#ff3b3b' },
+    gold: { hex: '#f59e0b', soft: 'rgba(245,158,11,0.26)', bright: '#fbbf24' },
+    cyan: { hex: '#06b6d4', soft: 'rgba(6,182,212,0.26)', bright: '#22d3ee' }
+  };
+
+  let TIMELINE = {
+    duration: 20, flights: [], mapModes: [], labelEvents: [], cases: [], acts: [],
+    chapters: [], huds: [], timelines: [], pins: [], strings: [], routes: [],
+    zones: [], photos: [], presses: [], quotes: [], stats: []
+  };
+
+  const map = new maplibregl.Map({
+    container: 'map',
+    interactive: false,
+    attributionControl: false,
+    fadeDuration: 0,
+    style: {
+      version: 8,
+      projection: { type: 'globe' },
+      sources: {
+        satBase: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256, maxzoom: 6
+        },
+        satDetail: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256, maxzoom: 17
+        },
+        satLabels: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256, maxzoom: 16
+        },
+        darkBase: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256, maxzoom: 16
+        },
+        darkRef: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256, maxzoom: 16
+        }
+      },
+      layers: [
+        { id: 'sat-base-layer', type: 'raster', source: 'satBase', paint: { 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
+        { id: 'sat-detail-layer', type: 'raster', source: 'satDetail', paint: { 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
+        { id: 'sat-labels-layer', type: 'raster', source: 'satLabels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9 } },
+        { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85 } },
+        { id: 'dark-ref-layer', type: 'raster', source: 'darkRef', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0 } }
+      ]
+    },
+    center: [-38, 28], zoom: 1.5, pitch: 0, bearing: -15
+  });
+
+  map.on('style.load', () => {
+    try { map.setProjection({ type: 'globe' }); } catch (e) {}
+  });
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+  function escHtml(s) { return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>'); }
+  function midPt(pts) { return pts[Math.floor(pts.length / 2)]; }
+
+  function evalCameraAt(t) {
+    const fl = TIMELINE.flights;
+    if (!fl.length) return { lat: 28, lng: -38, zoom: 1.5, pitch: 0, bearing: -15 };
+    if (t <= fl[0].start) return { ...fl[0].from };
+    for (let i = 0; i < fl.length; i++) {
+      const f = fl[i];
+      if (t >= f.start && t <= f.end) {
+        const dur = Math.max(0.001, f.end - f.start);
+        const p = clamp((t - f.start) / dur, 0, 1);
+        if (f.isOrbit) {
+          const s = 0.65 * p + 0.35 * easeInOutCubic(p);
+          return {
+            lat: lerp(f.from.lat, f.to.lat, s), lng: lerp(f.from.lng, f.to.lng, s),
+            zoom: lerp(f.from.zoom, f.to.zoom, s), pitch: lerp(f.from.pitch, f.to.pitch, s),
+            bearing: lerp(f.from.bearing, f.to.bearing, s)
+          };
+        }
+        const dz = f.to.zoom - f.from.zoom;
+        const dist = Math.hypot(f.to.lng - f.from.lng, f.to.lat - f.from.lat);
+        let pMove, pZoom, pPitch;
+        if (dz > 3.5) {
+          pMove = easeOutQuart(clamp(p / 0.72, 0, 1));
+          pZoom = Math.pow(easeInOutCubic(p), 1.75);
+          pPitch = easeInOutCubic(clamp((p - 0.35) / 0.65, 0, 1));
+        } else if (dz < -3.5) {
+          pZoom = easeOutCubic(p);
+          pMove = Math.pow(easeInOutCubic(p), 1.45);
+          pPitch = easeOutCubic(p);
+        } else {
+          pMove = easeInOutCubic(p); pZoom = easeInOutCubic(p); pPitch = easeInOutCubic(p);
+        }
+        let zoom = lerp(f.from.zoom, f.to.zoom, pZoom);
+        if (Math.abs(dz) <= 3.5 && dist > 0.15 && f.from.zoom >= 9 && f.to.zoom >= 9) {
+          zoom -= Math.sin(p * Math.PI) * Math.min(2.6, Math.log2(1 + dist * 6));
+        }
+        return {
+          lat: lerp(f.from.lat, f.to.lat, pMove), lng: lerp(f.from.lng, f.to.lng, pMove),
+          zoom, pitch: lerp(f.from.pitch, f.to.pitch, pPitch),
+          bearing: lerp(f.from.bearing, f.to.bearing, easeInOutCubic(p))
+        };
+      }
+      if (t > f.end && (i === fl.length - 1 || t < fl[i + 1].start)) return { ...f.to };
+    }
+    return { ...fl[fl.length - 1].to };
+  }
+
+  function evalDarkOpacity(t) {
+    let cur = 0;
+    for (const m of TIMELINE.mapModes) {
+      if (t < m.time) break;
+      const target = m.mode === 'dark' ? 1 : 0;
+      cur = lerp(cur, target, easeInOutCubic(clamp((t - m.time) / 0.75, 0, 1)));
+    }
+    return cur;
+  }
+
+  function evalLabelsOn(t) {
+    let on = false;
+    for (const ev of TIMELINE.labelEvents) {
+      if (t >= ev.time) on = ev.on;
+    }
+    return on;
+  }
+
+  let lastDarkVis = 'none', lastDarkOp = -1, lastSatLabVis = 'none', lastCamKey = '';
+
+  function applyLayers(darkOp, labelsOn) {
+    let changed = false;
+    const dVis = darkOp > 0.005 ? 'visible' : 'none';
+    if (dVis !== lastDarkVis) {
+      map.setLayoutProperty('dark-base-layer', 'visibility', dVis);
+      map.setLayoutProperty('dark-ref-layer', 'visibility', dVis);
+      lastDarkVis = dVis; changed = true;
+    }
+    const rOp = Math.round(darkOp * 100) / 100;
+    if (dVis === 'visible' && rOp !== lastDarkOp) {
+      map.setPaintProperty('dark-base-layer', 'raster-opacity', rOp);
+      map.setPaintProperty('dark-ref-layer', 'raster-opacity', Math.round(rOp * 0.85 * 100) / 100);
+      lastDarkOp = rOp; changed = true;
+    }
+    const sLabVis = (labelsOn && darkOp < 0.85) ? 'visible' : 'none';
+    if (sLabVis !== lastSatLabVis) {
+      map.setLayoutProperty('sat-labels-layer', 'visibility', sLabVis);
+      lastSatLabVis = sLabVis; changed = true;
+    }
+    return changed;
+  }
+
+  window.loadTimeline = (data) => { TIMELINE = data; };
+
+  window.waitMapReady = async () => {
+    try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+    await new Promise((resolve) => {
+      if (map.loaded()) return resolve();
+      const tm = setTimeout(resolve, 5000);
+      map.once('idle', () => { clearTimeout(tm); resolve(); });
+    });
+  };
+
+  window.prewarmRange = async (startT, endT) => {
+    const sampleTimes = [startT, endT];
+    for (const f of TIMELINE.flights) {
+      if (f.end < startT || f.start > endT) continue;
+      for (const frac of [0, 0.55, 0.85, 1]) {
+        const pt = f.start + (f.end - f.start) * frac;
+        if (pt >= startT && pt <= endT) sampleTimes.push(pt);
+      }
+    }
+    for (const m of TIMELINE.mapModes) {
+      if (m.time >= startT && m.time <= endT) sampleTimes.push(m.time + 0.8);
+    }
+    for (const ev of TIMELINE.labelEvents) {
+      if (ev.time >= startT && ev.time <= endT) sampleTimes.push(ev.time + 0.1);
+    }
+    const uniq = Array.from(new Set(sampleTimes.map((x) => Math.round(clamp(x, startT, endT) * 10) / 10))).sort((a, b) => a - b);
+    for (const t of uniq) {
+      const c = evalCameraAt(t);
+      applyLayers(evalDarkOpacity(t), evalLabelsOn(t));
+      map.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing });
+      await new Promise((r) => {
+        const tm = setTimeout(r, 1400);
+        map.once('idle', () => { clearTimeout(tm); r(); });
+      });
+    }
+    const c0 = evalCameraAt(startT);
+    applyLayers(evalDarkOpacity(startT), evalLabelsOn(startT));
+    map.jumpTo({ center: [c0.lng, c0.lat], zoom: c0.zoom, pitch: c0.pitch, bearing: c0.bearing });
+    await new Promise((r) => {
+      const tm = setTimeout(r, 900);
+      map.once('idle', () => { clearTimeout(tm); r(); });
+    });
+    lastCamKey = '';
+  };
+
+  const slotPhotoSrc = { left: '', right: '', center: '', full: '' };
+  let lastPressKey = '';
+
+  function buildPressHeadlineHtml(headline, highlight) {
+    const h = String(headline || ''), hl = String(highlight || '').trim();
+    if (!hl) return escHtml(h);
+    const idx = h.toLowerCase().indexOf(hl.toLowerCase());
+    if (idx < 0) return escHtml(h);
+    return `${escHtml(h.slice(0, idx))}<span class="hl-wrap">${escHtml(h.slice(idx, idx + hl.length))}</span>${escHtml(h.slice(idx + hl.length))}`;
+  }
+
+  window.renderAt = async (t) => {
+    // 1. Check CHAPTER & PHOTO full first to skip map redraw when fully covered
+    let activeChap = null, chapOp = 0;
+    for (const ch of TIMELINE.chapters) {
+      if (t >= ch.start && t <= ch.end) { activeChap = ch; }
+    }
+    if (activeChap) {
+      const inP = clamp((t - activeChap.start) / 0.45, 0, 1);
+      const outP = clamp((activeChap.end - t) / 0.45, 0, 1);
+      chapOp = Math.min(inP, outP);
+    }
+
+    let activeFullPh = null, fullPhOp = 0;
+    for (const ph of TIMELINE.photos) {
+      if (ph.pos === 'full' && t >= ph.start && (ph.end === null || t <= ph.end)) activeFullPh = ph;
+    }
+    if (activeFullPh) {
+      const inP = easeOutCubic(clamp((t - activeFullPh.start) / 0.5, 0, 1));
+      const outP = activeFullPh.end !== null ? clamp((activeFullPh.end - t) / 0.45, 0, 1) : 1;
+      fullPhOp = Math.min(inP, outP);
+    }
+
+    const fullCover = chapOp >= 0.99 || fullPhOp >= 0.99;
+    const c = evalCameraAt(t);
+
+    if (!fullCover) {
+      const darkOp = evalDarkOpacity(t);
+      const labelsOn = evalLabelsOn(t);
+      const layerChanged = applyLayers(darkOp, labelsOn);
+      const camKey = `${c.lat.toFixed(5)}_${c.lng.toFixed(5)}_${c.zoom.toFixed(3)}_${c.pitch.toFixed(2)}_${c.bearing.toFixed(2)}`;
+      if (camKey !== lastCamKey || layerChanged) {
+        lastCamKey = camKey;
+        map.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing });
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          const tm = setTimeout(finish, 130);
+          map.once('render', () => { clearTimeout(tm); requestAnimationFrame(finish); });
+          map.triggerRepaint();
+        });
+      }
+    }
+
+    // 2. HUD & ACT pill
+    let curCase = 'CASE FILE • SATELLITE RECONSTRUCTION';
+    for (const cs of TIMELINE.cases) { if (t >= cs.time) curCase = cs.text; }
+    document.getElementById('case-text').textContent = curCase;
+
+    let curAct = null;
+    for (const a of TIMELINE.acts) { if (t >= a.time) curAct = a; }
+    const actEl = document.getElementById('act-pill');
+    if (curAct && curAct.label) {
+      actEl.textContent = curAct.label;
+      actEl.style.opacity = '1';
+    } else {
+      actEl.style.opacity = '0';
+    }
+
+    let curHud = { sub: 'GLOBAL TRACKING', title: 'PLANET EARTH' };
+    for (const h of TIMELINE.huds) { if (t >= h.time) curHud = h; }
+    document.getElementById('loc-sub').textContent = curHud.sub;
+    document.getElementById('loc-title').textContent = curHud.title;
+    const ns = c.lat >= 0 ? 'N' : 'S', ew = c.lng >= 0 ? 'E' : 'W';
+    const altKm = Math.max(1, Math.round(40000 / Math.pow(2, c.zoom)));
+    document.getElementById('loc-coords').textContent =
+      `${Math.abs(c.lat).toFixed(4)}° ${ns}, ${Math.abs(c.lng).toFixed(4)}° ${ew}  •  ALT ${altKm} KM`;
+
+    // 3. Timeline pill
+    let curTl = null;
+    for (const item of TIMELINE.timelines) { if (t >= item.time) curTl = item.off ? null : item; }
+    const tlPill = document.getElementById('timeline-pill');
+    if (curTl) {
+      const p = easeOutCubic(clamp((t - curTl.time) / 0.45, 0, 1));
+      document.getElementById('tl-year').textContent = curTl.year;
+      document.getElementById('tl-detail').textContent = curTl.detail;
+      tlPill.style.opacity = p.toFixed(3);
+      tlPill.style.transform = `translateY(${lerp(18, 0, p).toFixed(1)}px)`;
+    } else { tlPill.style.opacity = '0'; }
+
+    // 4. Map SVG layers (skip when fully covered)
+    if (!fullCover) {
+      const zoneLayer = document.getElementById('layer-zones');
+      let zoneHtml = '';
+      for (const z of TIMELINE.zones) {
+        if (t < z.start || (z.end !== null && t > z.end)) continue;
+        const pt = map.project([z.lng, z.lat]);
+        if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+        const alpha = easeOutCubic(clamp((t - z.start) / 0.45, 0, 1));
+        const pulseP = ((t - z.start) % 1.6) / 1.6;
+        const rOuter = Math.round(z.radius * 0.67);
+        const rPulse = 12 + pulseP * (rOuter + 10);
+        zoneHtml += `<g transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})" opacity="${(alpha * 0.95).toFixed(3)}">
+          <circle r="${rOuter}" fill="rgba(239,68,68,0.14)" stroke="rgba(239,68,68,0.72)" stroke-width="1.8" stroke-dasharray="6 4" />
+          <circle r="${rPulse.toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="2.2" opacity="${(1 - pulseP).toFixed(3)}" />
+        </g>`;
+      }
+      zoneLayer.innerHTML = zoneHtml;
+
+      const dashOffset = -(t * 28);
+      let routeHtml = '';
+      for (const r of TIMELINE.routes) {
+        if (t < r.start || (r.end !== null && t > r.end) || !r.points || r.points.length < 2) continue;
+        const pts = r.points.map((pt) => map.project([pt.lng, pt.lat])).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+        if (pts.length < 2) continue;
+        const prog = easeInOutCubic(clamp((t - r.start) / Math.max(0.25, r.dur), 0, 1));
+        if (prog <= 0.001) continue;
+        const segLens = []; let totalLen = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const l = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          segLens.push(l); totalLen += l;
+        }
+        if (totalLen < 1) continue;
+        const targetLen = totalLen * prog; let acc = 0; const drawn = [pts[0]]; let head = pts[0];
+        for (let i = 0; i < segLens.length; i++) {
+          if (acc + segLens[i] <= targetLen) { drawn.push(pts[i + 1]); head = pts[i + 1]; acc += segLens[i]; }
+          else {
+            const frac = segLens[i] > 0 ? (targetLen - acc) / segLens[i] : 0;
+            head = { x: lerp(pts[i].x, pts[i + 1].x, frac), y: lerp(pts[i].y, pts[i + 1].y, frac) };
+            drawn.push(head); break;
+          }
+        }
+        const d = drawn.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const col = COLORS[r.color] || COLORS.gold;
+        routeHtml += `<path d="${d}" fill="none" stroke="${col.hex}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.34" filter="url(#glow)" />
+          <path d="${d}" fill="none" stroke="${col.bright}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 6" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+          <circle cx="${head.x.toFixed(1)}" cy="${head.y.toFixed(1)}" r="10" fill="${col.soft}" />
+          <circle cx="${head.x.toFixed(1)}" cy="${head.y.toFixed(1)}" r="5" fill="#fff" stroke="${col.hex}" stroke-width="2.5" />`;
+        if (r.label) {
+          const badgeA = easeOutCubic(clamp((t - (r.start + r.dur * 0.65)) / 0.45, 0, 1));
+          if (badgeA > 0.01) {
+            const w = Math.max(135, r.label.length * 8.6 + 26), mp = midPt(pts);
+            routeHtml += `<g transform="translate(${mp.x.toFixed(1)}, ${(mp.y + 34).toFixed(1)})" opacity="${badgeA.toFixed(3)}">
+              <rect x="${(-w / 2).toFixed(1)}" y="-14" width="${w}" height="28" rx="4" fill="rgba(10,14,22,0.92)" stroke="${col.hex}" stroke-width="1.5" />
+              <text x="0" y="5" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" letter-spacing="1">${escHtml(r.label)}</text>
+            </g>`;
+          }
+        }
+      }
+      document.getElementById('layer-routes').innerHTML = routeHtml;
+
+      const pinMap = {};
+      for (const p of TIMELINE.pins) { if (t >= p.start && (p.end === null || t <= p.end)) pinMap[p.id] = p; }
+      let strHtml = '';
+      for (const s of TIMELINE.strings) {
+        if (t < s.start || (s.end !== null && t > s.end)) continue;
+        const pA = pinMap[s.from], pB = pinMap[s.to];
+        if (!pA || !pB) continue;
+        const a = map.project([pA.lng, pA.lat]), b = map.project([pB.lng, pB.lat]);
+        if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
+        const prog = easeInOutCubic(clamp((t - s.start) / Math.max(0.2, s.dur), 0, 1));
+        if (prog <= 0.001) continue;
+        const col = COLORS[s.color] || COLORS.red;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 48;
+        const ex = (1-prog)*(1-prog)*a.x + 2*(1-prog)*prog*mx + prog*prog*b.x;
+        const ey = (1-prog)*(1-prog)*a.y + 2*(1-prog)*prog*my + prog*prog*b.y;
+        const qx = lerp(a.x, mx, prog), qy = lerp(a.y, my, prog);
+        const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        strHtml += `<path d="${d}" fill="none" stroke="${col.hex}" stroke-width="7" stroke-linecap="round" opacity="0.34" filter="url(#glow)" />
+          <path d="${d}" fill="none" stroke="${col.bright}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="10 7" stroke-dashoffset="${dashOffset.toFixed(1)}" />`;
+        if (s.label) {
+          const badgeA = easeOutCubic(clamp((t - (s.start + s.dur * 0.7)) / 0.45, 0, 1));
+          if (badgeA > 0.01) {
+            const w = Math.max(140, s.label.length * 8.8 + 26);
+            strHtml += `<g transform="translate(${mx.toFixed(1)}, ${(my + 18).toFixed(1)})" opacity="${badgeA.toFixed(3)}">
+              <rect x="${(-w / 2).toFixed(1)}" y="-15" width="${w}" height="30" rx="4" fill="rgba(10,14,22,0.92)" stroke="${col.hex}" stroke-width="1.5" />
+              <text x="0" y="5" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" letter-spacing="1">${escHtml(s.label)}</text>
+            </g>`;
+          }
+        }
+      }
+      document.getElementById('layer-strings').innerHTML = strHtml;
+
+      let pinHtml = '';
+      for (const p of TIMELINE.pins) {
+        if (t < p.start || (p.end !== null && t > p.end)) continue;
+        const pt = map.project([p.lng, p.lat]);
+        if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+        const alpha = easeOutCubic(clamp((t - p.start) / 0.45, 0, 1));
+        const sc = 0.72 + 0.28 * alpha;
+        const col = COLORS[p.color] || COLORS.red;
+        const w = Math.max(130, p.label.length * 8.6 + 28);
+        const goLeft = pt.x > 880, lx = goLeft ? -16 : 16, rx = goLeft ? -16 - w : 16;
+        pinHtml += `<g transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${sc.toFixed(3)})" opacity="${alpha.toFixed(3)}">
+          <circle r="12" fill="${col.soft}" /><circle r="5.5" fill="${col.hex}" stroke="#fff" stroke-width="2" />
+          <line x1="0" y1="-7" x2="${lx}" y2="-32" stroke="#fff" stroke-width="1.5" />
+          <rect x="${rx}" y="-56" width="${w}" height="32" rx="3" fill="rgba(9,13,22,0.92)" stroke="${col.hex}" stroke-width="1.5" />
+          <text x="${rx + 13}" y="-34" fill="#fff" font-family="Oswald, sans-serif" font-size="15.5" font-weight="700" letter-spacing="1.2">${escHtml(p.label)}</text>
+        </g>`;
+      }
+      document.getElementById('layer-pins').innerHTML = pinHtml;
+    }
+
+    // 5. Side Photo Cards
+    let anyOverlayOpen = false;
+    for (const slot of ['left', 'right', 'center']) {
+      let activePh = null;
+      for (const ph of TIMELINE.photos) {
+        if ((ph.pos || 'right') === slot && t >= ph.start && (ph.end === null || t <= ph.end)) activePh = ph;
+      }
+      const el = document.getElementById('photo-' + slot);
+      if (activePh) {
+        anyOverlayOpen = true;
+        el.querySelector('.cap-title').textContent = activePh.title;
+        el.querySelector('.cap-tag').textContent = activePh.tag;
+        el.querySelector('.cap-sub').textContent = activePh.caption;
+        if (activePh.src !== slotPhotoSrc[slot]) {
+          slotPhotoSrc[slot] = activePh.src;
+          el.querySelector('.photo-frame').innerHTML = activePh.src
+            ? `<img src="${activePh.src}" alt="Evidence" />`
+            : `<div class="photo-fallback">EVIDENCE PHOTO</div>`;
+        }
+        const inP = easeOutCubic(clamp((t - activePh.start) / 0.55, 0, 1));
+        const outP = activePh.end !== null ? clamp((activePh.end - t) / 0.4, 0, 1) : 1;
+        const drift = clamp((t - activePh.start) / 5.0, 0, 1);
+        const baseRot = slot === 'left' ? -1.4 : (slot === 'right' ? 1.4 : -0.6);
+        el.style.opacity = Math.min(inP, outP).toFixed(3);
+        el.style.transform = `translateY(${lerp(42, 0, inP).toFixed(1)}px) rotate(${lerp(baseRot * 2.5, baseRot, inP).toFixed(2)}deg) scale(${lerp(0.92, 1.0 + drift * 0.035, inP).toFixed(3)})`;
+      } else { el.style.opacity = '0'; }
+    }
+
+    // 6. Full-screen Photo (Ken Burns)
+    const pfEl = document.getElementById('photo-full');
+    if (activeFullPh) {
+      document.getElementById('pf-tag').textContent = activeFullPh.tag || 'ARCHIVE';
+      document.getElementById('pf-title').textContent = activeFullPh.title || '';
+      document.getElementById('pf-sub').textContent = activeFullPh.caption || '';
+      if (activeFullPh.src !== slotPhotoSrc.full) {
+        slotPhotoSrc.full = activeFullPh.src;
+        document.getElementById('pf-img-wrap').innerHTML = activeFullPh.src
+          ? `<img src="${activeFullPh.src}" alt="Archive" />`
+          : `<div class="pf-fallback">ARCHIVAL PHOTO</div>`;
+      }
+      const drift = clamp((t - activeFullPh.start) / 6.5, 0, 1);
+      document.getElementById('pf-img-wrap').style.transform =
+        `scale(${(1.0 + drift * 0.075).toFixed(3)}) translateX(${lerp(-12, 12, drift).toFixed(1)}px)`;
+      pfEl.style.opacity = fullPhOp.toFixed(3);
+    } else { pfEl.style.opacity = '0'; }
+
+    // 7. Press Card
+    let activePress = null;
+    for (const pr of TIMELINE.presses) { if (t >= pr.start && (pr.end === null || t <= pr.end)) activePress = pr; }
+    const pressEl = document.getElementById('press-card');
+    if (activePress) {
+      anyOverlayOpen = true;
+      pressEl.className = 'pos-' + (activePress.pos || 'left');
+      const pKey = `${activePress.paper}|${activePress.year}|${activePress.headline}|${activePress.highlight}`;
+      if (pKey !== lastPressKey) {
+        lastPressKey = pKey;
+        document.getElementById('press-paper').textContent = activePress.paper;
+        document.getElementById('press-year').textContent = activePress.year;
+        document.getElementById('press-headline').innerHTML = buildPressHeadlineHtml(activePress.headline, activePress.highlight);
+      }
+      const inP = easeOutCubic(clamp((t - activePress.start) / 0.5, 0, 1));
+      const outP = activePress.end !== null ? clamp((activePress.end - t) / 0.4, 0, 1) : 1;
+      const hlP = easeInOutCubic(clamp((t - (activePress.start + 0.55)) / 0.85, 0, 1));
+      const hlSpan = pressEl.querySelector('.hl-wrap');
+      if (hlSpan) hlSpan.style.setProperty('--hl', (hlP * 100).toFixed(1) + '%');
+      pressEl.style.opacity = Math.min(inP, outP).toFixed(3);
+      pressEl.style.transform = `translateY(${lerp(36, 0, inP).toFixed(1)}px) rotate(${lerp(-2.5, -0.8, inP).toFixed(2)}deg)`;
+    } else { pressEl.style.opacity = '0'; }
+
+    // 8. Quote Card
+    let activeQuote = null;
+    for (const q of TIMELINE.quotes) { if (t >= q.start && (q.end === null || t <= q.end)) activeQuote = q; }
+    const qEl = document.getElementById('quote-card');
+    if (activeQuote) {
+      anyOverlayOpen = true;
+      document.getElementById('quote-text').textContent = activeQuote.text;
+      document.getElementById('quote-author').textContent = activeQuote.author || '';
+      const inP = easeOutCubic(clamp((t - activeQuote.start) / 0.55, 0, 1));
+      const outP = activeQuote.end !== null ? clamp((activeQuote.end - t) / 0.45, 0, 1) : 1;
+      qEl.style.opacity = Math.min(inP, outP).toFixed(3);
+    } else { qEl.style.opacity = '0'; }
+
+    // 9. Stat Card
+    let activeStat = null;
+    for (const st of TIMELINE.stats) { if (t >= st.start && (st.end === null || t <= st.end)) activeStat = st; }
+    const sEl = document.getElementById('stat-card');
+    if (activeStat) {
+      anyOverlayOpen = true;
+      const col = (COLORS[activeStat.color] || COLORS.red).hex;
+      const sv = document.getElementById('stat-value');
+      sv.textContent = activeStat.value;
+      sv.style.color = col;
+      document.getElementById('stat-bar').style.background = col;
+      document.getElementById('stat-label').textContent = activeStat.label || '';
+      const inP = easeOutCubic(clamp((t - activeStat.start) / 0.45, 0, 1));
+      const outP = activeStat.end !== null ? clamp((activeStat.end - t) / 0.4, 0, 1) : 1;
+      sEl.style.opacity = Math.min(inP, outP).toFixed(3);
+      sEl.style.transform = `scale(${lerp(0.88, 1.0, inP).toFixed(3)})`;
+    } else { sEl.style.opacity = '0'; }
+
+    // 10. Chapter Overlay
+    const chEl = document.getElementById('chapter-overlay');
+    if (activeChap) {
+      document.getElementById('chap-act').textContent = activeChap.act;
+      document.getElementById('chap-title').textContent = activeChap.title;
+      chEl.style.opacity = chapOp.toFixed(3);
+    } else { chEl.style.opacity = '0'; }
+
+    const mapDiv = document.getElementById('map');
+    if (anyOverlayOpen) mapDiv.classList.add('dimmed');
+    else mapDiv.classList.remove('dimmed');
+
+    // 11. Global fade in/out
+    const fadeIn = 1 - clamp(t / 0.55, 0, 1);
+    const fadeOut = clamp((t - (TIMELINE.duration - 0.65)) / 0.65, 0, 1);
+    document.getElementById('fade-black').style.opacity = Math.max(fadeIn, fadeOut).toFixed(3);
+  };
+</script>
+</body>
+</html>
