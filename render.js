@@ -26,11 +26,12 @@ const TMP_ROOT = path.join(os.tmpdir(), 'globe_v3_work');
 const CHUNK_DIR = path.join(TMP_ROOT, 'chunks');
 const SFX_BATCH_DIR = path.join(TMP_ROOT, 'sfx_batches');
 const PORT = 8787;
-const RAW_FILE = path.join(ROOT, 'raw_globe_1080p.mp4');
-const OUT_FILE = path.join(ROOT, 'output_1080p.mp4');
-const FPS = 24;
+const RAW_FILE = path.join(ROOT, 'raw_globe_video.mp4');
+const OUT_FILE = path.join(ROOT, process.env.OUT_NAME || 'output_1080p.mp4');
 const CHUNK_SEC = Math.max(15, parseInt(process.env.CHUNK_SEC || '120', 10));
-const CRF = String(parseInt(process.env.CRF || '22', 10));
+const SFX_GAIN_MULT = Math.max(0.2, parseFloat(process.env.SFX_GAIN || '1.15'));
+const SFX_TARGET_PEAK_DB = -3.0;
+const sfxPeakCache = new Map();
 
 const DEFAULT_TEST_SCRIPT = `
 # TEST GLOBE STUDIO v3.0 (32s) — CHAPTER + LABELS + STAT + QUOTE + PHOTO FULL
@@ -172,6 +173,69 @@ function findAmbFile(rawName) {
   return null;
 }
 
+function listSfxFiles() {
+  if (!fs.existsSync(SFX_DIR)) return [];
+  return fs.readdirSync(SFX_DIR).filter((f) => /\.(mp3|wav|ogg|m4a)$/i.test(f)).sort();
+}
+
+function findFirstSfx(names) {
+  const arr = Array.isArray(names) ? names : [names];
+  for (const n of arr) {
+    const f = findSfxFile(n);
+    if (f) return { name: String(n).toLowerCase(), file: f };
+  }
+  return null;
+}
+
+function measurePeakDb(filePath) {
+  if (sfxPeakCache.has(filePath)) return sfxPeakCache.get(filePath);
+  const res = spawnSync('ffmpeg', [
+    '-hide_banner', '-i', filePath, '-af', 'volumedetect', '-f', 'null', '-'
+  ], { encoding: 'utf8' });
+  const m = String(res.stderr || '').match(/max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB/i);
+  const db = m ? parseFloat(m[1]) : null;
+  sfxPeakCache.set(filePath, db);
+  return db;
+}
+
+function getSfxNormalizedVol(filePath, cueVol) {
+  const peakDb = measurePeakDb(filePath);
+  let norm = 1.0;
+  if (Number.isFinite(peakDb) && peakDb > -60) {
+    norm = Math.pow(10, (SFX_TARGET_PEAK_DB - peakDb) / 20);
+  }
+  const gain = Math.max(0.5, Math.min(4.5, norm * SFX_GAIN_MULT));
+  return Number((Math.max(0.05, cueVol) * gain).toFixed(3));
+}
+
+function dedupeSfxCues(cues) {
+  const manuals = cues.filter((c) => !c.auto);
+  const sorted = [...cues].sort((a, b) => (a.ms - b.ms) || ((a.auto ? 1 : 0) - (b.auto ? 1 : 0)));
+  const out = [];
+  const lastAutoByFile = new Map();
+  for (const c of sorted) {
+    if (c.auto) {
+      if (manuals.some((m) => Math.abs(m.ms - c.ms) <= 600)) continue;
+      const prevMs = lastAutoByFile.get(c.file);
+      if (prevMs !== undefined && Math.abs(c.ms - prevMs) <= 700) continue;
+      lastAutoByFile.set(c.file, c.ms);
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+function sliceSegmentsToWindow(segs, winStartMs, winEndMs) {
+  return segs.map((s) => {
+    if (s.endMs <= winStartMs || s.startMs >= winEndMs) return null;
+    return {
+      ...s,
+      startMs: Math.max(0, s.startMs - winStartMs),
+      endMs: Math.min(winEndMs, s.endMs) - winStartMs
+    };
+  }).filter((s) => s && s.endMs - s.startMs >= 150);
+}
+
 function tokenizeArgs(str) {
   const tokens = []; const re = /"([^"]*)"|(\S+)/g; let m;
   while ((m = re.exec(str)) !== null) tokens.push(m[1] !== undefined ? m[1] : m[2]);
@@ -192,9 +256,19 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
     chapters: [], huds: [], timelines: [], pins: [], strings: [], routes: [],
     zones: [], photos: [], presses: [], quotes: [], stats: [], scenes: []
   };
-  const sfxCues = [], ambEvents = [], bgmEvents = [];
+  const sfxCues = [], ambEvents = [], bgmEvents = [], missingSfx = new Set();
   let curCam = { lat: 28, lng: -38, zoom: 1.5, pitch: 0, bearing: -15 };
   let maxT = 12;
+  let draftCfg = null;
+
+  const pushSfx = (names, timeSec, vol, auto) => {
+    const found = findFirstSfx(names);
+    if (found) {
+      sfxCues.push({ name: found.name, file: found.file, ms: Math.round(timeSec * 1000), vol, auto });
+    } else if (!auto) {
+      missingSfx.add(String(Array.isArray(names) ? names[0] : names));
+    }
+  };
 
   const closeOverlays = (t) => {
     for (const ph of tl.photos) if (ph.end === null) ph.end = t;
@@ -212,7 +286,16 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
+    if (!line) continue;
+    const dm = line.match(/^#?\s*DRAFT(?:\s+(\d+(?:\.\d+)?))?(?:\s+(\d+(?:\.\d+)?))?$/i);
+    if (dm) {
+      draftCfg = {
+        startSec: Math.max(0, parseFloat(dm[1] || '0') || 0),
+        durSec: Math.max(5, parseFloat(dm[2] || '60') || 60)
+      };
+      continue;
+    }
+    if (line.startsWith('#')) continue;
     const m = line.match(/^(\d+):(\d+(?:\.\d+)?)\s*\|\s*(\S+)(.*)$/);
     if (!m) continue;
     const t = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
@@ -240,8 +323,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       tl.chapters.push({ act: args[0] || 'CHAPTER', title: args[1] || '', start: t, end: t + dur });
       if (badge) tl.acts.push({ time: t, label: badge });
       if (t + dur > maxT) maxT = t + dur;
-      const f = findSfxFile('boom');
-      if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.72 });
+      pushSfx('boom', t, 0.90, true);
     } else if (cmd === 'FLY') {
       const to = {
         lat: parseFloat(args[0]) || 0, lng: parseFloat(args[1]) || 0,
@@ -250,7 +332,10 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
         bearing: args[4] !== undefined ? parseFloat(args[4]) : 0
       };
       const dur = Math.max(0.2, parseFloat(args[5]) || 3.5);
+      const dz = Math.abs(to.zoom - curCam.zoom);
+      const dist = Math.hypot(to.lng - curCam.lng, to.lat - curCam.lat);
       tl.flights.push({ start: t, end: t + dur, from: { ...curCam }, to: { ...to }, isOrbit: false });
+      if (dur >= 2.2 && (dz >= 1.5 || dist >= 0.4)) pushSfx('whoosh', t, 0.68, true);
       curCam = { ...to }; if (t + dur > maxT) maxT = t + dur;
     } else if (cmd === 'ORBIT') {
       const dur = Math.max(0.5, parseFloat(args[0]) || 4.0);
@@ -264,11 +349,12 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       curCam = { ...to }; if (t + dur > maxT) maxT = t + dur;
     } else if (cmd === 'PIN') {
       tl.pins.push({ id: args[0] || 'p' + tl.pins.length, lat: parseFloat(args[1]) || 0, lng: parseFloat(args[2]) || 0, label: args[3] || '', color: (args[4] || 'red').toLowerCase(), start: t, end: null });
-      const f = findSfxFile('pin'); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.85 });
+      pushSfx('pin', t, 0.85, true);
     } else if (cmd === 'UNPIN') {
       const tg = args[0] || 'all'; for (const p of tl.pins) if ((tg === 'all' || p.id === tg) && p.end === null) p.end = t;
     } else if (cmd === 'ZONE') {
       tl.zones.push({ id: args[0] || 'z' + tl.zones.length, lat: parseFloat(args[1]) || 0, lng: parseFloat(args[2]) || 0, radius: parseFloat(args[3]) || 90, label: args[4] || '', start: t, end: null });
+      pushSfx(['radar', 'ping', 'alert', 'pin'], t, 0.70, true);
     } else if (cmd === 'UNZONE') {
       const tg = args[0] || 'all'; for (const z of tl.zones) if ((tg === 'all' || z.id === tg) && z.end === null) z.end = t;
     } else if (cmd === 'ROUTE') {
@@ -276,8 +362,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       if (pts.length >= 2) {
         tl.routes.push({ id: args[0] || 'r' + tl.routes.length, points: pts, label: args[2] || '', color: (args[3] || 'gold').toLowerCase(), dur, start: t, end: null });
         if (t + dur > maxT) maxT = t + dur;
-        const f = findSfxFile('highlight') || findSfxFile('scratch');
-        if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.78 });
+        pushSfx(['highlight', 'scratch'], t, 0.82, true);
       }
     } else if (cmd === 'UNROUTE') {
       const tg = args[0] || 'all'; for (const r of tl.routes) if ((tg === 'all' || r.id === tg) && r.end === null) r.end = t;
@@ -285,34 +370,34 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       const dur = parseFloat(args[4]) || 1.6;
       tl.strings.push({ from: args[0], to: args[1], label: args[2] || '', color: (args[3] || 'red').toLowerCase(), dur, start: t, end: null });
       if (t + dur > maxT) maxT = t + dur;
-      const f = findSfxFile('scratch') || findSfxFile('highlight');
-      if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.80 });
+      pushSfx(['scratch', 'highlight'], t, 0.85, true);
     } else if (cmd === 'UNSTRING') {
       for (const s of tl.strings) if (s.end === null) s.end = t;
     } else if (cmd === 'PHOTO') {
       const pos = (args[4] || 'right').toLowerCase();
       for (const ph of tl.photos) if (ph.pos === pos && ph.end === null) ph.end = t;
       tl.photos.push({ src: resolvePhotoUrl(args[0], allImgs), title: args[1] || 'EVIDENCE', tag: args[2] || '', caption: args[3] || '', pos, start: t, end: null });
-      const f = findSfxFile('paper'); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.85 });
+      pushSfx('paper', t, 0.85, true);
     } else if (cmd === 'PHOTO_CLOSE') {
       const tg = (args[0] || 'all').toLowerCase();
       for (const ph of tl.photos) if ((tg === 'all' || ph.pos === tg) && ph.end === null) ph.end = t;
     } else if (cmd === 'PRESS') {
       for (const pr of tl.presses) if (pr.end === null) pr.end = t;
       tl.presses.push({ paper: args[0] || 'ARCHIVAL PRESS', year: args[1] || '', headline: args[2] || '', highlight: args[3] || '', pos: (args[4] || 'left').toLowerCase(), start: t, end: null });
-      const f = findSfxFile('paper'); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.85 });
-      const fHl = findSfxFile('highlight'); if (fHl) sfxCues.push({ file: fHl, ms: Math.round((t + 0.55) * 1000), vol: 0.72 });
+      pushSfx('paper', t, 0.85, true);
+      pushSfx('highlight', t + 0.55, 0.78, true);
     } else if (cmd === 'PRESS_CLOSE') {
       for (const pr of tl.presses) if (pr.end === null) pr.end = t;
     } else if (cmd === 'QUOTE') {
       for (const q of tl.quotes) if (q.end === null) q.end = t;
       tl.quotes.push({ text: args[0] || '', author: args[1] || '', start: t, end: null });
-      const f = findSfxFile('tension'); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: 0.50 });
+      pushSfx('tension', t, 0.65, true);
     } else if (cmd === 'QUOTE_CLOSE') {
       for (const q of tl.quotes) if (q.end === null) q.end = t;
     } else if (cmd === 'STAT') {
       for (const st of tl.stats) if (st.end === null) st.end = t;
       tl.stats.push({ value: args[0] || '', label: args[1] || '', color: (args[2] || 'red').toLowerCase(), start: t, end: null });
+      pushSfx(['stamp', 'boom'], t, 0.85, true);
     } else if (cmd === 'STAT_CLOSE') {
       for (const st of tl.stats) if (st.end === null) st.end = t;
     } else if (cmd === 'SCENE') {
@@ -325,7 +410,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       const tg = (args[0] || 'all').toLowerCase();
       for (const sc of tl.scenes) if ((tg === 'all' || sc.name === tg) && sc.end === null) sc.end = t;
     } else if (cmd === 'SFX') {
-      const f = findSfxFile(args[0]); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: parseFloat(args[1]) || 0.85 });
+      pushSfx(args[0], t, parseFloat(args[1]) || 0.90, false);
     } else if (cmd === 'AMB') {
       const name = (args[0] || '').toLowerCase();
       if (name === 'off' || name === 'stop') ambEvents.push({ action: 'stop', ms: Math.round(t * 1000) });
@@ -341,7 +426,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
     bgmEvents.push({ action: 'play', file: bgmFiles[0].path, ms: 0, vol: 0.18, fade: 1.5 });
   }
   tl.duration = Math.ceil(maxT + 1.5);
-  return { tl, sfxCues, ambEvents, bgmEvents };
+  return { tl, sfxCues: dedupeSfxCues(sfxCues), ambEvents, bgmEvents, draftCfg, missingSfx: Array.from(missingSfx) };
 }
 
 function buildSegments(events, totalMs) {
@@ -359,10 +444,10 @@ function buildSegments(events, totalMs) {
   return segs.filter((s) => s.endMs - s.startMs >= 150);
 }
 
-async function renderOneChunk(chunkIdx, startFrame, endFrame, tl) {
+async function renderOneChunk(chunkIdx, startFrame, endFrame, tl, cfg) {
   const chunkFile = path.join(CHUNK_DIR, `chunk_${String(chunkIdx).padStart(4, '0')}.mp4`);
-  const startT = startFrame / FPS;
-  const endT = (endFrame - 1) / FPS;
+  const startT = startFrame / cfg.fps;
+  const endT = (endFrame - 1) / cfg.fps;
   const count = endFrame - startFrame;
   const t0 = Date.now();
 
@@ -387,22 +472,22 @@ async function renderOneChunk(chunkIdx, startFrame, endFrame, tl) {
     console.log(`[C${chunkIdx}] Prewarm ${startT.toFixed(1)}s -> ${endT.toFixed(1)}s (${count} frames)...`);
     await page.evaluate(([s, e]) => window.prewarmRange(s, e), [startT, endT]);
 
-    const ffmpeg = spawn('ffmpeg', [
-      '-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(FPS),
-      '-i', '-', '-vf', 'scale=1920:1080:flags=lanczos',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', CRF, '-pix_fmt', 'yuv420p',
-      chunkFile
-    ], { stdio: ['pipe', 'ignore', 'ignore'] });
+    const ffArgs = ['-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(cfg.fps), '-i', '-'];
+    if (!cfg.draft) ffArgs.push('-vf', 'scale=1920:1080:flags=lanczos');
+    ffArgs.push('-c:v', 'libx264', '-preset', cfg.preset, '-crf', cfg.crf, '-pix_fmt', 'yuv420p', chunkFile);
 
+    const ffmpeg = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'ignore', 'ignore'] });
+
+    const logEvery = cfg.draft ? 60 : 120;
     for (let i = 0; i < count; i++) {
       const f = startFrame + i;
-      const t = f / FPS;
+      const t = f / cfg.fps;
       await page.evaluate((sec) => window.renderAt(sec), t);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 86 });
+      const buf = await page.screenshot({ type: 'jpeg', quality: cfg.jpegQ });
       if (!ffmpeg.stdin.write(buf)) {
         await new Promise((r) => ffmpeg.stdin.once('drain', r));
       }
-      if ((i + 1) % 120 === 0 || i === count - 1) {
+      if ((i + 1) % logEvery === 0 || i === count - 1) {
         console.log(`[C${chunkIdx}] ${i + 1}/${count} frames (${t.toFixed(1)}s)`);
       }
     }
@@ -431,8 +516,9 @@ function mixSfxInBatches(sfxCues, durationSec) {
     const mixIns = ['[base]'];
 
     slice.forEach((c, i) => {
+      const finalVol = getSfxNormalizedVol(c.file, c.vol);
       args.push('-i', c.file);
-      filters.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=${c.ms}|${c.ms},volume=${c.vol}[s${i}]`);
+      filters.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=${c.ms}|${c.ms},volume=${finalVol}[s${i}]`);
       mixIns.push(`[s${i}]`);
     });
     filters.push(`${mixIns.join('')}amix=inputs=${mixIns.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`);
@@ -445,7 +531,7 @@ function mixSfxInBatches(sfxCues, durationSec) {
   return batchFiles;
 }
 
-function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues }) {
+function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, ambSegments, sfxCues }) {
   const sfxBatchFiles = mixSfxInBatches(sfxCues, durationSec);
   const filterFile = path.join(TMP_ROOT, 'final_mix_filter.txt');
   const args = ['-y', '-i', RAW_FILE];
@@ -453,11 +539,20 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
   const mixIns = ['[base]'];
   let idx = 1;
 
-  if (voFile) {
-    args.push('-i', voFile);
-    filters.push(`[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.0[vo]`);
+  const activeVo = voFile && winStartSec < voDur ? voFile : null;
+  const hasBgmDuck = Boolean(activeVo && bgmSegments.length > 0);
+  if (activeVo) {
+    args.push('-ss', winStartSec.toFixed(3), '-t', durationSec.toFixed(3), '-i', activeVo);
+    if (hasBgmDuck) {
+      filters.push(`[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.90,asplit=2[vo][vo_sc_raw]`);
+      filters.push(`[vo_sc_raw]apad=whole_dur=${durationSec.toFixed(3)},atrim=0:${durationSec.toFixed(3)},asetpts=PTS-STARTPTS[vo_sc]`);
+    } else {
+      filters.push(`[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.90[vo]`);
+    }
     mixIns.push('[vo]'); idx++;
   }
+
+  const bgmMixIns = [];
   bgmSegments.forEach((seg, i) => {
     args.push('-stream_loop', '-1', '-i', seg.file);
     const durSec = Math.max(0.2, (seg.endMs - seg.startMs) / 1000);
@@ -465,8 +560,17 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
     const fOut = Math.min(seg.fadeOut || 1.2, durSec / 3);
     const outSt = Math.max(0, durSec - fOut);
     filters.push(`[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:${durSec.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=${fIn.toFixed(3)},afade=t=out:st=${outSt.toFixed(3)}:d=${fOut.toFixed(3)},adelay=${seg.startMs}|${seg.startMs},volume=${seg.vol}[b${i}]`);
-    mixIns.push(`[b${i}]`); idx++;
+    if (hasBgmDuck) bgmMixIns.push(`[b${i}]`);
+    else mixIns.push(`[b${i}]`);
+    idx++;
   });
+  if (hasBgmDuck) {
+    filters.push(`anullsrc=r=44100:cl=stereo:d=${durationSec.toFixed(3)}[bgm_base]`);
+    filters.push(`[bgm_base]${bgmMixIns.join('')}amix=inputs=${1 + bgmMixIns.length}:duration=first:dropout_transition=0:normalize=0[bgm_raw]`);
+    filters.push(`[bgm_raw][vo_sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=500[bgm_duck]`);
+    mixIns.push('[bgm_duck]');
+  }
+
   ambSegments.forEach((seg, i) => {
     args.push('-stream_loop', '-1', '-i', seg.file);
     const durSec = Math.max(0.2, (seg.endMs - seg.startMs) / 1000);
@@ -485,7 +589,7 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
   fs.writeFileSync(filterFile, filters.join(';\n'));
 
   args.push('-filter_complex_script', filterFile, '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT_FILE);
-  console.log(`[AUDIO] VO:${voFile ? 'co' : 'khong'} | BGM doan:${bgmSegments.length} | AMB doan:${ambSegments.length} | SFX:${sfxCues.length} (${sfxBatchFiles.length} lo)`);
+  console.log(`[AUDIO] VO:${activeVo ? 'co (headroom 0.90 + duck BGM)' : 'khong'} | BGM doan:${bgmSegments.length} | AMB doan:${ambSegments.length} | SFX:${sfxCues.length} (${sfxBatchFiles.length} lo)`);
   const res = spawnSync('ffmpeg', args, { stdio: 'inherit' });
   if (res.status !== 0) fs.renameSync(RAW_FILE, OUT_FILE);
   else if (fs.existsSync(RAW_FILE)) fs.unlinkSync(RAW_FILE);
@@ -496,26 +600,59 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
   fs.rmSync(TMP_ROOT, { recursive: true, force: true });
   fs.mkdirSync(CHUNK_DIR, { recursive: true });
 
+  const sfxBank = listSfxFiles();
+  console.log('[SFX-BANK]', sfxBank.length
+    ? sfxBank.map((f) => `${f}(${measurePeakDb(path.join(SFX_DIR, f))}dB)`).join(', ')
+    : '(trong)');
+
   const server = await startServer();
   const { useCustomScript, scriptText, voFile, bgmFiles, allImgs } = findInputAssets();
-  const { tl, sfxCues, ambEvents, bgmEvents } = parseGlobeScript(scriptText, allImgs, bgmFiles);
+  const { tl, sfxCues, ambEvents, bgmEvents, draftCfg, missingSfx } = parseGlobeScript(scriptText, allImgs, bgmFiles);
   const voDur = getMediaDurationSec(voFile);
   if (voDur > tl.duration) tl.duration = Math.ceil(voDur + 1.5);
-  const totalFrames = Math.ceil(tl.duration * FPS);
+
+  if (missingSfx.length) console.log('[SFX-WARN] Khong tim thay file:', missingSfx.join(', '));
+  const cueStats = {};
+  for (const c of sfxCues) cueStats[c.name] = (cueStats[c.name] || 0) + 1;
+  console.log('[SFX-PLAN]', Object.keys(cueStats).length
+    ? Object.entries(cueStats).map(([k, v]) => `${k}x${v}`).join(', ')
+    : '(chua co)');
+
+  const envDraft = process.env.DRAFT_MODE;
+  const draft = envDraft === '1' ? true : (envDraft === '0' ? false : Boolean(draftCfg));
+  const winStartSec = Math.max(0, Math.min(tl.duration - 2,
+    process.env.START_SEC !== undefined && process.env.START_SEC !== ''
+      ? (parseFloat(process.env.START_SEC) || 0)
+      : (draftCfg ? draftCfg.startSec : 0)
+  ));
+  const envMaxSec = parseFloat(process.env.MAX_SEC || '0') || 0;
+  const rawDur = envMaxSec > 0
+    ? envMaxSec
+    : (draft ? (draftCfg ? draftCfg.durSec : 60) : (tl.duration - winStartSec));
+  const winEndSec = Math.min(tl.duration, winStartSec + Math.max(2, rawDur));
+  const clipDurSec = Math.max(2, winEndSec - winStartSec);
+
+  const cfg = draft
+    ? { draft: true, fps: 12, preset: 'ultrafast', crf: '28', jpegQ: 70 }
+    : { draft: false, fps: 24, preset: 'veryfast', crf: String(parseInt(process.env.CRF || '22', 10)), jpegQ: 86 };
+
+  const winStartFrame = Math.round(winStartSec * cfg.fps);
+  const winEndFrame = Math.ceil(winEndSec * cfg.fps);
+  const totalFrames = Math.max(1, winEndFrame - winStartFrame);
 
   const cpus = os.cpus().length;
   const maxWorkers = process.env.WORKERS ? parseInt(process.env.WORKERS, 10) : (cpus >= 4 ? 3 : 2);
-  const targetChunkFrames = totalFrames < CHUNK_SEC * FPS
-    ? Math.max(120, Math.ceil(totalFrames / Math.min(maxWorkers, 2)))
-    : CHUNK_SEC * FPS;
+  const targetChunkFrames = (draft || totalFrames < CHUNK_SEC * cfg.fps)
+    ? Math.max(60, Math.ceil(totalFrames / Math.min(maxWorkers, 2)))
+    : CHUNK_SEC * cfg.fps;
 
   const chunks = [];
-  for (let s = 0, idx = 0; s < totalFrames; s += targetChunkFrames, idx++) {
-    chunks.push({ idx, s, e: Math.min(totalFrames, s + targetChunkFrames) });
+  for (let s = winStartFrame, idx = 0; s < winEndFrame; s += targetChunkFrames, idx++) {
+    chunks.push({ idx, s, e: Math.min(winEndFrame, s + targetChunkFrames) });
   }
   const workers = Math.max(1, Math.min(maxWorkers, chunks.length));
 
-  console.log(`[1/4] Globe Studio v3.0 | ${useCustomScript ? 'input/script.txt' : 'Test 32s'} | ${tl.duration}s (${totalFrames} frames) | ${chunks.length} goi | ${workers} luong song song | CRF ${CRF}`);
+  console.log(`[1/4] Globe Studio v3.1 | ${draft ? 'DRAFT 720p/12fps' : 'FINAL 1080p/24fps'} | ${useCustomScript ? 'input/script.txt' : 'Test 32s'} | ${winStartSec.toFixed(1)}s->${winEndSec.toFixed(1)}s (${totalFrames} frames) | ${chunks.length} goi | ${workers} luong | CRF ${cfg.crf}`);
 
   const results = new Array(chunks.length);
   let nextIdx = 0;
@@ -524,7 +661,7 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
       const i = nextIdx++;
       if (i >= chunks.length) break;
       const ch = chunks[i];
-      results[i] = await renderOneChunk(ch.idx, ch.s, ch.e, tl);
+      results[i] = await renderOneChunk(ch.idx, ch.s, ch.e, tl, cfg);
     }
   }
   await Promise.all(Array.from({ length: workers }, () => workerLoop()));
@@ -536,12 +673,15 @@ function mixFinalAudio({ durationSec, voFile, bgmSegments, ambSegments, sfxCues 
   if (catRes.status !== 0) throw new Error('Loi ghep goi video');
   server.close();
 
-  console.log('[3/4] Tron am thanh goc (BGM da doan + SFX theo lo)...');
-  const bgmSegments = buildSegments(bgmEvents, tl.duration * 1000);
-  const ambSegments = buildSegments(ambEvents, tl.duration * 1000);
-  mixFinalAudio({ durationSec: tl.duration, voFile, bgmSegments, ambSegments, sfxCues });
+  console.log('[3/4] Tron am thanh (VO headroom + BGM ducking + SFX can bang)...');
+  const winStartMs = Math.round(winStartSec * 1000);
+  const winEndMs = Math.round(winEndSec * 1000);
+  const bgmSegments = sliceSegmentsToWindow(buildSegments(bgmEvents, tl.duration * 1000), winStartMs, winEndMs);
+  const ambSegments = sliceSegmentsToWindow(buildSegments(ambEvents, tl.duration * 1000), winStartMs, winEndMs);
+  const winSfxCues = sfxCues.filter((c) => c.ms >= winStartMs && c.ms < winEndMs).map((c) => ({ ...c, ms: c.ms - winStartMs }));
+  mixFinalAudio({ durationSec: clipDurSec, winStartSec, voFile, voDur, bgmSegments, ambSegments, sfxCues: winSfxCues });
 
   fs.rmSync(TMP_ROOT, { recursive: true, force: true });
-  console.log(`[4/4] XONG GLOBE STUDIO v3.0 (${((Date.now() - tStart) / 1000).toFixed(1)}s):`, OUT_FILE);
+  console.log(`[4/4] XONG GLOBE STUDIO v3.1 (${((Date.now() - tStart) / 1000).toFixed(1)}s):`, OUT_FILE);
   process.exit(0);
 })();
