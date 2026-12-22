@@ -9,6 +9,19 @@ const ROOT = process.cwd();
 const INPUT_DIR = path.join(ROOT, 'input');
 const ASSETS_DIR = path.join(ROOT, 'assets');
 const SFX_DIR = path.join(ROOT, 'sfx');
+const PLUGINS_DIR = path.join(ROOT, 'plugins');
+const CUSTOM_DIR = path.join(ROOT, 'custom');
+
+function getSceneScripts() {
+  const out = [];
+  for (const dir of [PLUGINS_DIR, CUSTOM_DIR]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (/\.js$/i.test(f)) out.push(path.join(dir, f));
+    }
+  }
+  return out;
+}
 const TMP_ROOT = path.join(os.tmpdir(), 'globe_v3_work');
 const CHUNK_DIR = path.join(TMP_ROOT, 'chunks');
 const SFX_BATCH_DIR = path.join(TMP_ROOT, 'sfx_batches');
@@ -94,7 +107,7 @@ function findInputAssets() {
   const files = fs.existsSync(INPUT_DIR) ? fs.readdirSync(INPUT_DIR).sort() : [];
   const scriptPath = path.join(INPUT_DIR, 'script.txt');
   const rawScript = fs.existsSync(scriptPath) ? fs.readFileSync(scriptPath, 'utf8') : '';
-  const isGlobeScript = /^\s*\d+:\d+(?:\.\d+)?\s*\|\s*(FLY|ORBIT|MAP|LABELS|PIN|STRING|ROUTE|ZONE|PHOTO|PRESS|CHAPTER|QUOTE|STAT|BGM)\b/im.test(rawScript);
+  const isGlobeScript = /^\s*\d+:\d+(?:\.\d+)?\s*\|\s*(FLY|ORBIT|MAP|LABELS|PIN|STRING|ROUTE|ZONE|PHOTO|PRESS|CHAPTER|QUOTE|STAT|BGM|SCENE)\b/im.test(rawScript);
 
   const voName = files.find((f) => /^vo\./i.test(f) && audioExts.test(f));
   const bgmFiles = files.filter((f) => /^bgm/i.test(f) && audioExts.test(f)).map((f) => ({
@@ -177,7 +190,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
   const tl = {
     duration: 15, flights: [], mapModes: [], labelEvents: [], cases: [], acts: [],
     chapters: [], huds: [], timelines: [], pins: [], strings: [], routes: [],
-    zones: [], photos: [], presses: [], quotes: [], stats: []
+    zones: [], photos: [], presses: [], quotes: [], stats: [], scenes: []
   };
   const sfxCues = [], ambEvents = [], bgmEvents = [];
   let curCam = { lat: 28, lng: -38, zoom: 1.5, pitch: 0, bearing: -15 };
@@ -188,6 +201,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
     for (const pr of tl.presses) if (pr.end === null) pr.end = t;
     for (const q of tl.quotes) if (q.end === null) q.end = t;
     for (const st of tl.stats) if (st.end === null) st.end = t;
+    for (const sc of tl.scenes) if (sc.end === null) sc.end = t;
   };
   const clearMapItems = (t) => {
     for (const p of tl.pins) if (p.end === null) p.end = t;
@@ -301,6 +315,15 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
       tl.stats.push({ value: args[0] || '', label: args[1] || '', color: (args[2] || 'red').toLowerCase(), start: t, end: null });
     } else if (cmd === 'STAT_CLOSE') {
       for (const st of tl.stats) if (st.end === null) st.end = t;
+    } else if (cmd === 'SCENE') {
+      const sName = (args[0] || '').toLowerCase();
+      if (sName) {
+        for (const sc of tl.scenes) if (sc.name === sName && sc.end === null) sc.end = t;
+        tl.scenes.push({ uid: sName + '_' + tl.scenes.length, name: sName, args: args.slice(1), start: t, end: null });
+      }
+    } else if (cmd === 'SCENE_CLOSE') {
+      const tg = (args[0] || 'all').toLowerCase();
+      for (const sc of tl.scenes) if ((tg === 'all' || sc.name === tg) && sc.end === null) sc.end = t;
     } else if (cmd === 'SFX') {
       const f = findSfxFile(args[0]); if (f) sfxCues.push({ file: f, ms: Math.round(t * 1000), vol: parseFloat(args[1]) || 0.85 });
     } else if (cmd === 'AMB') {
@@ -357,6 +380,7 @@ async function renderOneChunk(chunkIdx, startFrame, endFrame, tl) {
     page.on('pageerror', (e) => console.log(`[C${chunkIdx}-ERR]`, e.message));
 
     await page.goto(`http://127.0.0.1:${PORT}/globe_studio.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    for (const sp of getSceneScripts()) { await page.addScriptTag({ path: sp }); }
     await page.evaluate((data) => window.loadTimeline(data), tl);
     await page.evaluate(() => window.waitMapReady());
 

@@ -180,6 +180,8 @@
   #chap-line { width: 96px; height: 3px; background: #ef4444; margin: 16px 0 18px; }
   #chap-title { font-size: 68px; font-weight: 700; letter-spacing: 3.5px; color: #fff; text-transform: uppercase; text-align: center; max-width: 1000px; line-height: 1.08; }
 
+  #scene-host { position: absolute; inset: 0; z-index: 32; pointer-events: none; }
+  .custom-scene-layer { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
   #fade-black { position: absolute; inset: 0; background: #000; z-index: 40; pointer-events: none; opacity: 0; }
 </style>
 </head>
@@ -270,6 +272,7 @@
     <div id="chap-title">THE BEGINNING</div>
   </div>
 
+  <div id="scene-host"></div>
   <div id="film-grain"></div>
   <div id="fade-black"></div>
 
@@ -283,7 +286,7 @@
   let TIMELINE = {
     duration: 20, flights: [], mapModes: [], labelEvents: [], cases: [], acts: [],
     chapters: [], huds: [], timelines: [], pins: [], strings: [], routes: [],
-    zones: [], photos: [], presses: [], quotes: [], stats: []
+    zones: [], photos: [], presses: [], quotes: [], stats: [], scenes: []
   };
 
   const map = new maplibregl.Map({
@@ -432,6 +435,11 @@
     return changed;
   }
 
+    window.GLOBE_SCENES = {};
+  window.registerGlobeScene = (name, def) => {
+    window.GLOBE_SCENES[String(name || '').toLowerCase()] = def;
+  };
+  const sceneEls = {};
   window.loadTimeline = (data) => { TIMELINE = data; };
 
   window.waitMapReady = async () => {
