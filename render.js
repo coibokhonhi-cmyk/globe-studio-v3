@@ -680,7 +680,7 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
     const stp = spawnSync('npx', ['seek2mp4', 'setup'], { stdio: 'inherit' });
     if (stp.status !== 0) throw new Error('Loi seek2mp4 setup');
 
-    const url = `http://127.0.0.1:${PORT}/globe_studio.html?seek2mp4=1`;
+    const url = `http://127.0.0.1:${PORT}/globe_studio.html`;
     console.log('[2/4] Dang render bang seek2mp4...');
     const run = spawnSync('npx', [
       'seek2mp4', 'render', url,
@@ -688,7 +688,8 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
       '--width', '1280', '--height', '720',
       '--fps', String(cfg.fps),
       '--duration', clipDurSec.toFixed(3),
-      '--load-timeout', '60000'
+      '--query', 'seek2mp4=1',
+      '--seek', 'custom'
     ], { stdio: 'inherit' });
     if (run.status !== 0) throw new Error('Loi seek2mp4 render');
   } else {
