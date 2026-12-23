@@ -682,16 +682,20 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
 
     const url = `http://127.0.0.1:${PORT}/globe_studio.html`;
     console.log('[2/4] Dang render bang seek2mp4...');
-    const run = spawnSync('npx', [
-      'seek2mp4', 'render', url,
-      '-o', RAW_FILE,
-      '--width', '1280', '--height', '720',
-      '--fps', String(cfg.fps),
-      '--duration', clipDurSec.toFixed(3),
-      '--query', 'seek2mp4=1',
-      '--seek', 'custom'
-    ], { stdio: 'inherit' });
-    if (run.status !== 0) throw new Error('Loi seek2mp4 render');
+    const exitCode = await new Promise((resolve, reject) => {
+      const child = spawn('npx', [
+        'seek2mp4', 'render', url,
+        '-o', RAW_FILE,
+        '--width', '1280', '--height', '720',
+        '--fps', String(cfg.fps),
+        '--duration', clipDurSec.toFixed(3),
+        '--query', 'seek2mp4=1',
+        '--seek', 'custom'
+      ], { stdio: 'inherit' });
+      child.on('error', reject);
+      child.on('close', (code) => resolve(code));
+    });
+    if (exitCode !== 0) throw new Error('Loi seek2mp4 render');
   } else {
     const results = new Array(chunks.length);
     let nextIdx = 0;
