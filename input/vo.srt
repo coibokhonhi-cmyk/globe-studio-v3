@@ -1,0 +1,1707 @@
+1
+00:00:00,220 --> 00:00:01,300
+(Được chép bởi TurboScribe. Nâng cấp lên Không giới hạn để gỡ bỏ thông báo này.) March 8, 2014.
+
+2
+00:00:01,820 --> 00:00:04,020
+1.19 in the morning, local time.
+
+3
+00:00:04,560 --> 00:00:07,380
+35,000 feet above the dark waters of
+
+4
+00:00:07,380 --> 00:00:10,240
+the South China Sea, a Boeing 777 is
+
+5
+00:00:10,240 --> 00:00:12,060
+cruising smoothly toward Beijing.
+
+6
+00:00:12,860 --> 00:00:16,240
+Inside the cabin, most of the 227 passengers
+
+7
+00:00:16,240 --> 00:00:16,960
+are asleep.
+
+8
+00:00:17,460 --> 00:00:19,340
+The weather is clear, the air is calm.
+
+9
+00:00:20,020 --> 00:00:22,580
+On the radio, Kuala Lumpur Air Traffic Control
+
+10
+00:00:22,580 --> 00:00:25,580
+instructs the flight to switch frequencies and contact
+
+11
+00:00:25,580 --> 00:00:26,540
+Ho Chi Minh City.
+
+12
+00:00:27,140 --> 00:00:29,680
+A calm voice from the cockpit replies, Good
+
+13
+00:00:29,680 --> 00:00:31,180
+night, Malaysian 370.
+
+14
+00:00:31,940 --> 00:00:34,640
+Those six words are the last confirmed human
+
+15
+00:00:34,640 --> 00:00:36,800
+transmission ever heard from the aircraft.
+
+16
+00:00:37,680 --> 00:00:39,980
+Less than two minutes later, the plane crosses
+
+17
+00:00:39,980 --> 00:00:42,640
+an invisible line in the sky and simply
+
+18
+00:00:42,640 --> 00:00:44,740
+ceases to exist on civilian radar.
+
+19
+00:00:45,420 --> 00:00:48,800
+No distress call, no emergency beacon, no wreckage
+
+20
+00:00:48,800 --> 00:00:49,820
+floating on the surface.
+
+21
+00:00:50,660 --> 00:00:53,680
+Today, more than 12 years later, robotic ships
+
+22
+00:00:53,680 --> 00:00:55,900
+are still scanning the abyss of the Southern
+
+23
+00:00:55,900 --> 00:00:58,580
+Indian Ocean, searching for an answer to one
+
+24
+00:00:58,580 --> 00:00:59,060
+question.
+
+25
+00:00:59,780 --> 00:01:03,120
+How does a 250-ton commercial airliner vanish
+
+26
+00:01:03,120 --> 00:01:05,820
+in the modern age and stay hidden for
+
+27
+00:01:05,820 --> 00:01:06,460
+over a decade?
+
+28
+00:01:06,760 --> 00:01:10,340
+To understand how Malaysia Airlines Flight 370 disappeared,
+
+29
+00:01:10,760 --> 00:01:12,380
+you have to look at the exact geography
+
+30
+00:01:12,380 --> 00:01:13,940
+of its first 40 minutes.
+
+31
+00:01:14,580 --> 00:01:18,380
+The aircraft, the Boeing 777, registered as 9MMRO,
+
+32
+00:01:18,840 --> 00:01:21,460
+lifted off from Kuala Lumpur International Airport at
+
+33
+00:01:21,460 --> 00:01:22,800
+12.41 in the morning.
+
+34
+00:01:23,400 --> 00:01:25,020
+It was a routine red-eye flight to
+
+35
+00:01:25,020 --> 00:01:27,540
+Beijing, scheduled to take just under six hours.
+
+36
+00:01:28,200 --> 00:01:30,600
+At the controls were two Malaysian pilots.
+
+37
+00:01:31,200 --> 00:01:33,920
+The captain was 53-year-old Zahari Ahmed
+
+38
+00:01:33,920 --> 00:01:37,200
+Shah, a veteran with over 18,300 flight
+
+39
+00:01:37,200 --> 00:01:37,500
+hours.
+
+40
+00:01:38,080 --> 00:01:40,920
+Beside him sat First Officer Fareed Abdul Hamid,
+
+41
+00:01:41,140 --> 00:01:44,420
+27 years old, with roughly 2,700 hours.
+
+42
+00:01:44,980 --> 00:01:47,540
+It was Fareed's final training flight before he
+
+43
+00:01:47,540 --> 00:01:49,280
+would be certified to fly the Boeing 777
+
+44
+00:01:49,280 --> 00:01:51,040
+without a supervising instructor.
+
+45
+00:01:51,720 --> 00:01:54,140
+For the first 38 minutes, everything followed the
+
+46
+00:01:54,140 --> 00:01:54,380
+book.
+
+47
+00:01:54,740 --> 00:01:56,980
+The aircraft climbed to its cruising altitude of
+
+48
+00:01:56,980 --> 00:02:00,220
+35,000 feet and settled onto a northeastern
+
+49
+00:02:00,220 --> 00:02:01,800
+heading across the Gulf of Thailand.
+
+50
+00:02:02,260 --> 00:02:04,600
+At 1.07 in the morning, the plane
+
+51
+00:02:04,600 --> 00:02:07,380
+sent its final routine data report via a
+
+52
+00:02:07,380 --> 00:02:08,479
+system called ACARS.
+
+53
+00:02:09,020 --> 00:02:11,660
+Think of ACARS like an automated text messaging
+
+54
+00:02:11,660 --> 00:02:14,460
+service between an airplane and its airline headquarters.
+
+55
+00:02:15,100 --> 00:02:17,840
+Every 30 minutes, it sends a quiet status
+
+56
+00:02:17,840 --> 00:02:20,420
+update about engine health and fuel levels.
+
+57
+00:02:20,960 --> 00:02:23,220
+The 1.07 message showed nothing wrong.
+
+58
+00:02:23,780 --> 00:02:25,900
+The next message was scheduled for 1.37,
+
+59
+00:02:26,260 --> 00:02:27,740
+but it never arrived.
+
+60
+00:02:28,460 --> 00:02:31,160
+By 1.19, Flight 370 was approaching a
+
+61
+00:02:31,160 --> 00:02:33,180
+navigation waypoint called Agari.
+
+62
+00:02:33,920 --> 00:02:37,380
+Located at roughly 6 degrees 56 minutes north,
+
+63
+00:02:37,860 --> 00:02:41,740
+103 degrees 35 minutes east, Agari sits right
+
+64
+00:02:41,740 --> 00:02:44,800
+on the boundary between Malaysian and Vietnamese airspace.
+
+65
+00:02:45,340 --> 00:02:47,300
+This is where control of the flight hands
+
+66
+00:02:47,300 --> 00:02:49,200
+off from Kuala Lumpur to Ho Chi Minh
+
+67
+00:02:49,200 --> 00:02:49,520
+City.
+
+68
+00:02:50,140 --> 00:02:53,320
+At 1.19 in 30 seconds, Captain Sahari
+
+69
+00:02:53,320 --> 00:02:54,960
+signed off with Kuala Lumpur.
+
+70
+00:02:55,520 --> 00:02:57,060
+Goodnight, Malaysian 370.
+
+71
+00:02:58,220 --> 00:02:59,820
+To see what happened next, you need to
+
+72
+00:02:59,820 --> 00:03:02,940
+understand how air traffic control actually watches the
+
+73
+00:03:02,940 --> 00:03:03,240
+sky.
+
+74
+00:03:04,140 --> 00:03:06,920
+Civilian controllers rely on something called secondary radar.
+
+75
+00:03:07,600 --> 00:03:09,700
+Imagine standing in a dark room and shouting
+
+76
+00:03:09,700 --> 00:03:10,160
+a name.
+
+77
+00:03:10,620 --> 00:03:12,620
+If the other person shouts back their name
+
+78
+00:03:12,620 --> 00:03:14,780
+and where they are standing, you know exactly
+
+79
+00:03:14,780 --> 00:03:15,320
+where they are.
+
+80
+00:03:16,000 --> 00:03:18,520
+On an airliner, a device called a transponder
+
+81
+00:03:18,520 --> 00:03:19,680
+does that shouting.
+
+82
+00:03:20,120 --> 00:03:22,200
+It receives a radio pulse from the ground
+
+83
+00:03:22,200 --> 00:03:25,680
+and automatically replies with the plane's identity, altitude,
+
+84
+00:03:26,020 --> 00:03:26,480
+and speed.
+
+85
+00:03:27,240 --> 00:03:29,240
+At 1.21 in the morning, just as
+
+86
+00:03:29,240 --> 00:03:32,960
+Flight 370 crossed waypoint Agari, its transponder stopped
+
+87
+00:03:32,960 --> 00:03:33,420
+replying.
+
+88
+00:03:34,080 --> 00:03:36,320
+On the radar screen in Kuala Lumpur, the
+
+89
+00:03:36,320 --> 00:03:38,480
+icon for Flight 370 blinked out.
+
+90
+00:03:39,240 --> 00:03:41,020
+In Ho Chi Minh City, the plane never
+
+91
+00:03:41,020 --> 00:03:42,400
+checked in on the radio at all.
+
+92
+00:03:43,080 --> 00:03:45,480
+You might expect alarms to ring immediately.
+
+93
+00:03:46,220 --> 00:03:46,820
+They did not.
+
+94
+00:03:47,480 --> 00:03:50,020
+The Kuala Lumpur controller assumed the plane had
+
+95
+00:03:50,020 --> 00:03:51,320
+already switched over to Vietnam.
+
+96
+00:03:52,220 --> 00:03:54,860
+Meanwhile, the Vietnamese controller noticed the plane was
+
+97
+00:03:54,860 --> 00:03:57,820
+missing from his screen, yet waited 17 full
+
+98
+00:03:57,820 --> 00:04:00,320
+minutes before calling Kuala Lumpur to ask where
+
+99
+00:04:00,320 --> 00:04:00,780
+it was.
+
+100
+00:04:01,600 --> 00:04:04,600
+What followed was four hours of confusion.
+
+101
+00:04:05,500 --> 00:04:06,940
+Controllers checked with each other.
+
+102
+00:04:07,260 --> 00:04:09,600
+They contacted Hong Kong and Phnom Penh.
+
+103
+00:04:10,060 --> 00:04:12,740
+They even asked another Malaysia Airlines pilot flying
+
+104
+00:04:12,740 --> 00:04:15,579
+nearby to try raising Flight 370 on the
+
+105
+00:04:15,579 --> 00:04:16,600
+emergency frequency.
+
+106
+00:04:17,399 --> 00:04:21,200
+That pilot heard only mumbling and static before
+
+107
+00:04:21,200 --> 00:04:22,040
+the line went dead.
+
+108
+00:04:22,600 --> 00:04:24,560
+It was not until 5.30 in the
+
+109
+00:04:24,560 --> 00:04:26,800
+morning, more than four hours after the plane
+
+110
+00:04:26,800 --> 00:04:29,560
+vanished, that a formal distress phase was declared.
+
+111
+00:04:30,500 --> 00:04:33,160
+By dawn, dozens of ships and aircraft from
+
+112
+00:04:33,160 --> 00:04:35,700
+ten countries were sweeping the South China Sea
+
+113
+00:04:35,700 --> 00:04:37,380
+around waypoint Agari.
+
+114
+00:04:37,980 --> 00:04:40,680
+They were looking for oil slicks, life vests,
+
+115
+00:04:40,880 --> 00:04:41,580
+and floating debris.
+
+116
+00:04:42,300 --> 00:04:43,100
+They found nothing.
+
+117
+00:04:43,740 --> 00:04:44,700
+Not a single cushion.
+
+118
+00:04:45,380 --> 00:04:46,640
+Not a drop of fuel.
+
+119
+00:04:47,400 --> 00:04:49,360
+Because by the time the first rescue ship
+
+120
+00:04:49,360 --> 00:04:52,700
+reached the South China Sea, Flight 370 was
+
+121
+00:04:52,700 --> 00:04:54,520
+already thousands of kilometers away.
+
+122
+00:04:55,280 --> 00:04:58,000
+While civilian radar went blind the moment the
+
+123
+00:04:58,000 --> 00:05:00,980
+transponder died, there was another kind of radar
+
+124
+00:05:00,980 --> 00:05:01,840
+watching the skies.
+
+125
+00:05:02,560 --> 00:05:04,340
+Military primary radar.
+
+126
+00:05:04,920 --> 00:05:08,120
+Going back to our darkroom analogy, primary radar
+
+127
+00:05:08,120 --> 00:05:10,120
+does not wait for anyone to shout back.
+
+128
+00:05:10,520 --> 00:05:12,780
+It simply fires a beam of radio waves
+
+129
+00:05:12,780 --> 00:05:15,140
+into the sky and listens for the raw
+
+130
+00:05:15,140 --> 00:05:17,320
+physical echo bouncing off metal.
+
+131
+00:05:18,240 --> 00:05:20,260
+A pilot can switch off a transponder with
+
+132
+00:05:20,260 --> 00:05:21,300
+the twist of a dial.
+
+133
+00:05:22,040 --> 00:05:25,460
+A pilot cannot stop a giant aluminum fuselage
+
+134
+00:05:25,460 --> 00:05:27,200
+from reflecting radar waves.
+
+135
+00:05:28,040 --> 00:05:31,560
+Days after the disappearance, Malaysian military officials quietly
+
+136
+00:05:31,560 --> 00:05:34,780
+reviewed their raw primary radar recordings from the
+
+137
+00:05:34,780 --> 00:05:36,180
+night of March 8th.
+
+138
+00:05:36,520 --> 00:05:39,660
+What they saw rewrote the entire investigation.
+
+139
+00:05:40,180 --> 00:05:42,300
+At 1.21 in the morning, right after
+
+140
+00:05:42,300 --> 00:05:45,860
+crossing Agari and going dark, Flight 370 did
+
+141
+00:05:45,860 --> 00:05:47,180
+not plunge into the sea.
+
+142
+00:05:47,860 --> 00:05:50,560
+Instead, the aircraft banked sharply to the left.
+
+143
+00:05:51,100 --> 00:05:54,480
+It executed a steep 180-degree turn back
+
+144
+00:05:54,480 --> 00:05:57,640
+toward the southwest, flying directly back across the
+
+145
+00:05:57,640 --> 00:05:58,300
+Malay Peninsula.
+
+146
+00:05:59,400 --> 00:06:02,240
+According to investigators, a turn that tight and
+
+147
+00:06:02,240 --> 00:06:04,580
+that deliberate could not have been performed by
+
+148
+00:06:04,580 --> 00:06:05,640
+the autopilot alone.
+
+149
+00:06:06,280 --> 00:06:08,740
+Someone in the cockpit had disengaged the automated
+
+150
+00:06:08,740 --> 00:06:10,880
+systems and flown the turn manually.
+
+151
+00:06:11,600 --> 00:06:13,300
+The radar track grew even stranger.
+
+152
+00:06:13,960 --> 00:06:16,080
+As the ghost plane frost back over Malaysia,
+
+153
+00:06:16,440 --> 00:06:18,680
+it flew right along the border between Malaysian
+
+154
+00:06:18,680 --> 00:06:21,600
+and Thai airspace, a seam where military radar
+
+155
+00:06:21,600 --> 00:06:24,120
+operators on both sides were less likely to
+
+156
+00:06:24,120 --> 00:06:25,720
+challenge an unidentified blip.
+
+157
+00:06:26,440 --> 00:06:28,760
+The Malaysian military operators on duty that night
+
+158
+00:06:28,760 --> 00:06:31,460
+actually saw the unidentified target on their screens.
+
+159
+00:06:32,060 --> 00:06:34,640
+Because it showed no hostile intent and was
+
+160
+00:06:34,640 --> 00:06:36,740
+heading away from the capital, they did not
+
+161
+00:06:36,740 --> 00:06:38,540
+scramble fighter jets to intercept it.
+
+162
+00:06:39,360 --> 00:06:41,640
+At 1.52 in the morning, the aircraft
+
+163
+00:06:41,640 --> 00:06:44,580
+passed directly south of Penang Island, the hometown
+
+164
+00:06:44,580 --> 00:06:45,640
+of Captain Zahari.
+
+165
+00:06:46,400 --> 00:06:49,260
+There, it banked right, turning northwest to fly
+
+166
+00:06:49,260 --> 00:06:51,860
+straight up the Strait of Malacca, following standard
+
+167
+00:06:51,860 --> 00:06:53,760
+commercial air routes as if it were just
+
+168
+00:06:53,760 --> 00:06:54,820
+another midnight flight.
+
+169
+00:06:55,600 --> 00:06:58,120
+At 2.22 in the morning, military radar
+
+170
+00:06:58,120 --> 00:06:59,740
+captured one final echo.
+
+171
+00:07:00,380 --> 00:07:03,280
+Flight 370 was located roughly 200 nautical miles
+
+172
+00:07:03,280 --> 00:07:05,920
+northwest of Penang, heading out over the Andaman
+
+173
+00:07:05,920 --> 00:07:06,260
+Sea.
+
+174
+00:07:06,860 --> 00:07:09,140
+Then, it passed beyond the edge of military
+
+175
+00:07:09,140 --> 00:07:11,780
+radar range and vanished into the night.
+
+176
+00:07:12,740 --> 00:07:15,220
+Pause and consider the absurdity of that moment.
+
+177
+00:07:15,800 --> 00:07:18,120
+For an entire hour after its final radio
+
+178
+00:07:18,120 --> 00:07:21,220
+call, a massive commercial jet had flown across
+
+179
+00:07:21,220 --> 00:07:24,560
+a populated country, turned around an island, and
+
+180
+00:07:24,560 --> 00:07:26,440
+threaded its way up one of the busiest
+
+181
+00:07:26,440 --> 00:07:29,960
+shipping lanes on earth, completely undetected by the
+
+182
+00:07:29,960 --> 00:07:30,860
+people searching for it.
+
+183
+00:07:31,440 --> 00:07:33,560
+Every rescue vessel in the South China Sea
+
+184
+00:07:33,560 --> 00:07:35,120
+was looking in the wrong ocean.
+
+185
+00:07:35,700 --> 00:07:38,440
+Now, investigators faced a terrifying void.
+
+186
+00:07:39,060 --> 00:07:41,680
+Beyond the Andaman Sea lay the vast expanse
+
+187
+00:07:41,680 --> 00:07:44,560
+of the Indian Ocean, stretching thousands of kilometers
+
+188
+00:07:44,560 --> 00:07:46,920
+to the south and the Asian continent to
+
+189
+00:07:46,920 --> 00:07:47,340
+the north.
+
+190
+00:07:47,880 --> 00:07:50,540
+With no radar, no radio, and no ACARS
+
+191
+00:07:50,540 --> 00:07:53,380
+messages, the plane could have flown in any
+
+192
+00:07:53,380 --> 00:07:55,340
+direction until its fuel ran dry.
+
+193
+00:07:55,760 --> 00:07:57,740
+It seemed like the trail had gone completely
+
+194
+00:07:57,740 --> 00:07:58,180
+cold.
+
+195
+00:07:58,720 --> 00:08:02,220
+Until, engineers at a British satellite company checked
+
+196
+00:08:02,220 --> 00:08:04,500
+their server logs and discovered that the ghost
+
+197
+00:08:04,500 --> 00:08:07,480
+plane had not been completely silent after all.
+
+198
+00:08:08,040 --> 00:08:11,600
+High above the Indian Ocean, 35,800 kilometers
+
+199
+00:08:11,600 --> 00:08:15,100
+in space, sits a communications satellite operated by
+
+200
+00:08:15,100 --> 00:08:16,840
+a British company called Inmarsat.
+
+201
+00:08:17,420 --> 00:08:20,040
+Normally, this satellite relays phone calls and data
+
+202
+00:08:20,040 --> 00:08:21,680
+messages to aircraft flying below.
+
+203
+00:08:22,160 --> 00:08:24,680
+Even though Flight 370's ACARS system had been
+
+204
+00:08:24,680 --> 00:08:27,640
+switched off, the plane's satellite terminal was still
+
+205
+00:08:27,640 --> 00:08:28,340
+powered on.
+
+206
+00:08:28,940 --> 00:08:30,420
+Think of it like a smartphone sitting in
+
+207
+00:08:30,420 --> 00:08:31,880
+your pocket with no apps open.
+
+208
+00:08:32,340 --> 00:08:33,820
+Even if you never make a call or
+
+209
+00:08:33,820 --> 00:08:36,720
+send a text, your phone still quietly checks
+
+210
+00:08:36,720 --> 00:08:38,440
+in with the nearest cell tower once an
+
+211
+00:08:38,440 --> 00:08:40,740
+hour, just to say, I am still here.
+
+212
+00:08:41,340 --> 00:08:43,280
+Every hour throughout the night of March 8th,
+
+213
+00:08:43,480 --> 00:08:46,800
+the Inmarsat satellite sent a quiet digital nudge
+
+214
+00:08:46,800 --> 00:08:47,760
+to Flight 370.
+
+215
+00:08:48,280 --> 00:08:51,040
+And every hour, the plane automatically replied.
+
+216
+00:08:52,000 --> 00:08:54,700
+Engineers found seven of these automated handshakes in
+
+217
+00:08:54,700 --> 00:08:55,220
+their logs.
+
+218
+00:08:55,900 --> 00:08:58,280
+The final handshake happened at 8.19 in
+
+219
+00:08:58,280 --> 00:09:00,940
+the morning, local time, more than six hours
+
+220
+00:09:00,940 --> 00:09:03,460
+after military radar had lost the aircraft.
+
+221
+00:09:03,960 --> 00:09:06,240
+These pings contained no GPS coordinates.
+
+222
+00:09:06,700 --> 00:09:08,540
+They did not say where the plane was.
+
+223
+00:09:09,260 --> 00:09:12,280
+Yet, Inmarsat engineers realized they could extract two
+
+224
+00:09:12,280 --> 00:09:14,760
+hidden clues from the raw math of the
+
+225
+00:09:14,760 --> 00:09:15,060
+signal.
+
+226
+00:09:15,700 --> 00:09:17,220
+The first clue was timing.
+
+227
+00:09:18,020 --> 00:09:20,020
+Radio waves travel at the speed of light.
+
+228
+00:09:20,640 --> 00:09:22,760
+By measuring the exact fraction of a second
+
+229
+00:09:22,760 --> 00:09:24,400
+it took for a ping to leave the
+
+230
+00:09:24,400 --> 00:09:28,000
+satellite, bounce off the airplane, and return, engineers
+
+231
+00:09:28,000 --> 00:09:30,720
+could calculate the exact distance between the satellite
+
+232
+00:09:30,720 --> 00:09:31,560
+and the jet.
+
+233
+00:09:32,260 --> 00:09:34,240
+On a map, a fixed distance from a
+
+234
+00:09:34,240 --> 00:09:36,120
+single point forms a giant circle.
+
+235
+00:09:36,660 --> 00:09:38,760
+By the time of 7th and final ping
+
+236
+00:09:38,760 --> 00:09:41,780
+at 8.19, that circle stretched across the
+
+237
+00:09:41,780 --> 00:09:44,940
+globe in two massive corridors, one curving north
+
+238
+00:09:44,940 --> 00:09:47,660
+over Central Asia and one curving south into
+
+239
+00:09:47,660 --> 00:09:50,080
+the empty expanse of the Southern Indian Ocean.
+
+240
+00:09:50,540 --> 00:09:52,760
+The second clue solved which way the plane
+
+241
+00:09:52,760 --> 00:09:53,080
+went.
+
+242
+00:09:53,580 --> 00:09:54,980
+It relied on the Doppler effect.
+
+243
+00:09:55,560 --> 00:09:57,260
+You have heard this before every time an
+
+244
+00:09:57,260 --> 00:09:58,460
+ambulance drives past you.
+
+245
+00:09:58,900 --> 00:10:01,080
+The siren sounds higher pitched as it rushes
+
+246
+00:10:01,080 --> 00:10:03,100
+toward you and drops lower as it pulls
+
+247
+00:10:03,100 --> 00:10:03,500
+away.
+
+248
+00:10:04,060 --> 00:10:06,240
+Radio waves behave the exact same way.
+
+249
+00:10:06,820 --> 00:10:09,120
+By measuring tiny shifts in the radio frequency
+
+250
+00:10:09,120 --> 00:10:12,020
+of those 7 pings, engineers proved that flight
+
+251
+00:10:12,020 --> 00:10:14,460
+370 did not fly north over land.
+
+252
+00:10:15,060 --> 00:10:17,720
+Instead, shortly after passing the northern tip of
+
+253
+00:10:17,720 --> 00:10:21,100
+Sumatra, the aircraft turned south and flew straight
+
+254
+00:10:21,100 --> 00:10:23,740
+for nearly 6 hours into the most remote
+
+255
+00:10:23,740 --> 00:10:25,320
+stretch of ocean on earth.
+
+256
+00:10:26,040 --> 00:10:28,300
+At 8.19 in the morning, the 7th
+
+257
+00:10:28,300 --> 00:10:29,420
+ping was slightly different.
+
+258
+00:10:29,980 --> 00:10:31,680
+It was a partial handshake.
+
+259
+00:10:32,200 --> 00:10:34,300
+The exact kind of signal a plane's satellite
+
+260
+00:10:34,300 --> 00:10:37,080
+unit sends when its main electrical power fails
+
+261
+00:10:37,080 --> 00:10:38,880
+and a backup generator kicks in.
+
+262
+00:10:39,680 --> 00:10:42,440
+Investigators concluded that both engines had finally run
+
+263
+00:10:42,440 --> 00:10:42,940
+out of fuel.
+
+264
+00:10:43,680 --> 00:10:46,600
+Somewhere along that massive southern curve, now known
+
+265
+00:10:46,600 --> 00:10:49,600
+as the 7th arc, flight 370 plunged into
+
+266
+00:10:49,600 --> 00:10:49,980
+the sea.
+
+267
+00:10:50,580 --> 00:10:52,940
+For over a year, that mathematical curve was
+
+268
+00:10:52,940 --> 00:10:54,540
+the only evidence anyone had.
+
+269
+00:10:55,080 --> 00:10:57,320
+No wreckage, no bodies, nothing.
+
+270
+00:10:57,980 --> 00:11:01,400
+Then, on July 29th, 2015, a beach cleaner
+
+271
+00:11:01,400 --> 00:11:04,440
+on Reunion Island, a tiny French territory east
+
+272
+00:11:04,440 --> 00:11:07,600
+of Madagascar, stumbled across a barnacle-covered piece
+
+273
+00:11:07,600 --> 00:11:09,080
+of metal 2 meters long.
+
+274
+00:11:09,720 --> 00:11:12,440
+Aviation experts flew it to France and confirmed
+
+275
+00:11:12,440 --> 00:11:13,280
+the serial numbers.
+
+276
+00:11:13,940 --> 00:11:16,620
+It was a flaperon, a moving part from
+
+277
+00:11:16,620 --> 00:11:19,000
+the right wing of a Boeing 777, and
+
+278
+00:11:19,000 --> 00:11:20,860
+it belonged to flight 370.
+
+279
+00:11:21,820 --> 00:11:23,900
+Over the next few years, more than 20
+
+280
+00:11:23,900 --> 00:11:26,760
+additional pieces of debris washed ashore along the
+
+281
+00:11:26,760 --> 00:11:30,500
+coasts of Mozambique, Tanzania, Madagascar, and South Africa.
+
+282
+00:11:31,240 --> 00:11:33,580
+Every single piece had been carried more than
+
+283
+00:11:33,580 --> 00:11:36,700
+4,000 kilometers west by the powerful currents
+
+284
+00:11:36,700 --> 00:11:39,580
+of the Indian Ocean, confirming beyond doubt that
+
+285
+00:11:39,580 --> 00:11:41,800
+the plane had crashed in the southern hemisphere.
+
+286
+00:11:42,660 --> 00:11:45,400
+Yet the debris also deepened the central puzzle.
+
+287
+00:11:46,100 --> 00:11:48,320
+When experts examined the flaperon and a piece
+
+288
+00:11:48,320 --> 00:11:50,760
+of wing flap found in Tanzania, they saw
+
+289
+00:11:50,760 --> 00:11:53,800
+damage suggesting the flaps were not deployed for
+
+290
+00:11:53,800 --> 00:11:54,580
+a water landing.
+
+291
+00:11:55,360 --> 00:11:57,860
+Instead, the plane likely hit the ocean at
+
+292
+00:11:57,860 --> 00:12:01,160
+a steep, violent angle, tearing apart on impact.
+
+293
+00:12:01,640 --> 00:12:03,760
+That brings us to the question that has
+
+294
+00:12:03,760 --> 00:12:06,140
+haunted aviation for over 12 years.
+
+295
+00:12:06,860 --> 00:12:07,360
+Why?
+
+296
+00:12:08,140 --> 00:12:11,040
+How does a modern Boeing 777 turn around
+
+297
+00:12:11,040 --> 00:12:14,340
+at the exact border between two airspaces, shut
+
+298
+00:12:14,340 --> 00:12:17,920
+down its communications, dodge military radar, and fly
+
+299
+00:12:17,920 --> 00:12:20,140
+six hours to the edge of the world?
+
+300
+00:12:20,680 --> 00:12:23,400
+Over the years, dozens of theories have surfaced.
+
+301
+00:12:24,000 --> 00:12:26,480
+An electrical fire in the cockpit, a sudden
+
+302
+00:12:26,480 --> 00:12:30,000
+cabin depressurization that knocked everyone unconscious, turning the
+
+303
+00:12:30,000 --> 00:12:32,780
+plane into a ghost flight on autopilot, even
+
+304
+00:12:32,780 --> 00:12:34,400
+a remote cyber-hijacking.
+
+305
+00:12:35,360 --> 00:12:38,580
+Investigators tested these scenarios against the evidence, and
+
+306
+00:12:38,580 --> 00:12:39,580
+most of them fell apart.
+
+307
+00:12:40,400 --> 00:12:42,720
+A fire severe enough to kill the transponder
+
+308
+00:12:42,720 --> 00:12:45,440
+and ACARS within two minutes would not allow
+
+309
+00:12:45,440 --> 00:12:47,560
+the plane to fly steadily for another six
+
+310
+00:12:47,560 --> 00:12:47,920
+hours.
+
+311
+00:12:48,480 --> 00:12:51,160
+A sudden loss of cabin pressure could explain
+
+312
+00:12:51,160 --> 00:12:53,760
+a ghost flight, yet it cannot explain the
+
+313
+00:12:53,760 --> 00:12:57,260
+sharp, manual 180-degree turn at Waypoint Agari
+
+314
+00:12:57,260 --> 00:12:59,960
+or the deliberate weaving along the Thai-Malaysian
+
+315
+00:12:59,960 --> 00:13:00,300
+border.
+
+316
+00:13:00,920 --> 00:13:03,520
+That left the most uncomfortable possibility of all.
+
+317
+00:13:04,080 --> 00:13:06,800
+Deliberate human action inside the cockpit.
+
+318
+00:13:07,300 --> 00:13:10,600
+Shortly after the disappearance, Malaysian police raided the
+
+319
+00:13:10,600 --> 00:13:13,340
+home of Captain Zahari Ahmad Shah and seized
+
+320
+00:13:13,340 --> 00:13:14,760
+his personal flight simulator.
+
+321
+00:13:15,400 --> 00:13:18,300
+The hard drive had been wiped, so investigators
+
+322
+00:13:18,300 --> 00:13:20,040
+sent it to the FBI in the United
+
+323
+00:13:20,040 --> 00:13:21,960
+States for forensic recovery.
+
+324
+00:13:22,920 --> 00:13:26,260
+Hidden among the deleted files, FBI technicians found
+
+325
+00:13:26,260 --> 00:13:29,060
+six data points from a simulated flight flown
+
+326
+00:13:29,060 --> 00:13:31,200
+roughly one month before March 8.
+
+327
+00:13:31,900 --> 00:13:35,280
+The simulated route started in Kuala Lumpur, flew
+
+328
+00:13:35,280 --> 00:13:37,900
+northwest up the Strait of Malacca, and then
+
+329
+00:13:37,900 --> 00:13:40,860
+turned sharply south into the southern Indian Ocean,
+
+330
+00:13:41,420 --> 00:13:43,640
+ending when the virtual aircraft ran out of
+
+331
+00:13:43,640 --> 00:13:43,880
+fuel.
+
+332
+00:13:44,540 --> 00:13:47,280
+In their final official report, released in July
+
+333
+00:13:47,280 --> 00:13:51,500
+2018, Malaysian investigators stopped short of blaming Captain
+
+334
+00:13:51,500 --> 00:13:52,400
+Zahari directly.
+
+335
+00:13:52,400 --> 00:13:55,300
+They noted that the simulator data alone was
+
+336
+00:13:55,300 --> 00:13:57,960
+not conclusive proof, and they found no clear
+
+337
+00:13:57,960 --> 00:14:01,060
+motive in his personal life, his finances, or
+
+338
+00:14:01,060 --> 00:14:01,940
+his medical records.
+
+339
+00:14:02,660 --> 00:14:05,220
+Still, the report reached one stark conclusion.
+
+340
+00:14:05,740 --> 00:14:08,200
+The change in course was performed under manual
+
+341
+00:14:08,200 --> 00:14:11,860
+control, not autopilot, and investigators could not rule
+
+342
+00:14:11,860 --> 00:14:14,560
+out unlawful interference by a third party.
+
+343
+00:14:15,180 --> 00:14:17,880
+Even if we accept that someone intentionally flew
+
+344
+00:14:17,880 --> 00:14:20,260
+the plane into the southern Indian Ocean, a
+
+345
+00:14:20,260 --> 00:14:21,540
+second mystery remains.
+
+346
+00:14:22,160 --> 00:14:24,400
+Why have we still not found it?
+
+347
+00:14:25,140 --> 00:14:27,660
+To appreciate the scale of the search, you
+
+348
+00:14:27,660 --> 00:14:29,960
+have to picture the seafloor along the Seventh
+
+349
+00:14:29,960 --> 00:14:30,240
+Ark.
+
+350
+00:14:30,800 --> 00:14:33,380
+This is not a flat, sandy swimming pool.
+
+351
+00:14:33,720 --> 00:14:36,500
+It is an underwater mountain range, submerged 4
+
+352
+00:14:36,500 --> 00:14:39,860
+-6 kilometers beneath the surface, packed with jagged
+
+353
+00:14:39,860 --> 00:14:43,980
+canyons, extinct volcanoes, and sheer cliffs taller than
+
+354
+00:14:43,980 --> 00:14:44,440
+the Alps.
+
+355
+00:14:45,060 --> 00:14:48,420
+In pitch darkness and crushing pressure, sonar ships
+
+356
+00:14:48,420 --> 00:14:50,880
+have to crawl just meters above the seabed,
+
+357
+00:14:51,280 --> 00:14:53,660
+scanning the ocean floor strip by strip.
+
+358
+00:14:54,380 --> 00:14:59,360
+Between 2014 and 2017, Australia, Malaysia, and China
+
+359
+00:14:59,360 --> 00:15:02,440
+led the most expensive search in aviation history.
+
+360
+00:15:03,140 --> 00:15:07,140
+Ships scanned 120,000 square kilometers of seafloor
+
+361
+00:15:07,140 --> 00:15:09,560
+at a cost of roughly $150 million.
+
+362
+00:15:10,140 --> 00:15:14,260
+They found 19th-century shipwrecks, sunken cargo containers,
+
+363
+00:15:14,680 --> 00:15:17,860
+and uncharted underwater ridges, but not a single
+
+364
+00:15:17,860 --> 00:15:19,600
+piece of Flight 370.
+
+365
+00:15:20,400 --> 00:15:23,540
+In January 2017, the governments called it off.
+
+366
+00:15:24,100 --> 00:15:27,280
+One year later, in 2018, an American and
+
+367
+00:15:27,280 --> 00:15:30,740
+British marine robotics company called Ocean Infinity stepped
+
+368
+00:15:30,740 --> 00:15:32,080
+in with a bold offer.
+
+369
+00:15:32,600 --> 00:15:34,080
+No find, no fee.
+
+370
+00:15:34,700 --> 00:15:37,580
+Using a fleet of autonomous underwater drones, they
+
+371
+00:15:37,580 --> 00:15:41,160
+swept another 112,000 square kilometers in just
+
+372
+00:15:41,160 --> 00:15:41,700
+a few months.
+
+373
+00:15:42,020 --> 00:15:44,500
+Again, the ocean gave up nothing.
+
+374
+00:15:45,020 --> 00:15:47,860
+For years, the trail seemed permanently frozen.
+
+375
+00:15:48,540 --> 00:15:52,380
+Then, independent researchers and drift analysts began re
+
+376
+00:15:52,380 --> 00:15:55,520
+-examining the old satellite data, combining it with
+
+377
+00:15:55,520 --> 00:15:59,080
+weak radio wave interference patterns and updated ocean
+
+378
+00:15:59,080 --> 00:15:59,920
+current models.
+
+379
+00:16:00,460 --> 00:16:02,780
+They argued that if a pilot remained at
+
+380
+00:16:02,780 --> 00:16:05,160
+the controls until the very end, the plane
+
+381
+00:16:05,160 --> 00:16:07,640
+could have glided much farther away from the
+
+382
+00:16:07,640 --> 00:16:10,320
+seventh arc than the search teams ever looked.
+
+383
+00:16:11,060 --> 00:16:14,280
+In March 2025, the Malaysian government signed a
+
+384
+00:16:14,280 --> 00:16:16,960
+fresh agreement with Ocean Infinity under the same
+
+385
+00:16:16,960 --> 00:16:20,240
+no-find, no-fee terms, offering a $70
+
+386
+00:16:20,240 --> 00:16:22,900
+million reward if the wreckage is located.
+
+387
+00:16:23,560 --> 00:16:26,580
+Ocean Infinity deployed its advanced robotic vessel, the
+
+388
+00:16:26,580 --> 00:16:30,660
+Armata 8605, to sweep a new 15,000
+
+389
+00:16:30,660 --> 00:16:32,100
+square kilometer target zone.
+
+390
+00:16:32,560 --> 00:16:34,820
+The ocean did not surrender easily.
+
+391
+00:16:34,820 --> 00:16:38,200
+Bad weather and rough southern seas forced pauses
+
+392
+00:16:38,200 --> 00:16:41,100
+in early 2025, and a follow-up sweep
+
+393
+00:16:41,100 --> 00:16:45,420
+from late December 2025 into January 2026 once
+
+394
+00:16:45,420 --> 00:16:46,440
+again came up empty.
+
+395
+00:16:46,940 --> 00:16:48,780
+Yet the search did not die.
+
+396
+00:16:49,420 --> 00:16:53,420
+In June 2026, Malaysia extended Ocean Infinity's contract
+
+397
+00:16:53,420 --> 00:16:56,840
+through June 2027 to finish scanning the remaining
+
+398
+00:16:56,840 --> 00:16:58,840
+unsearched pockets of the target zone.
+
+399
+00:16:59,240 --> 00:17:01,160
+And that brings us to right now.
+
+400
+00:17:01,600 --> 00:17:05,060
+In December 2026, taking advantage of the calmer
+
+401
+00:17:05,060 --> 00:17:09,160
+southern hemisphere summer, the Armata 8605 returned to
+
+402
+00:17:09,160 --> 00:17:10,599
+the waters west of Australia.
+
+403
+00:17:11,420 --> 00:17:13,839
+After completing its first leg, and docking briefly
+
+404
+00:17:13,839 --> 00:17:16,460
+in Fremantle in mid-December for refueling and
+
+405
+00:17:16,460 --> 00:17:19,060
+maintenance, the robotic ship is heading back out
+
+406
+00:17:19,060 --> 00:17:22,300
+into the abyss, scanning the dark seafloor mile
+
+407
+00:17:22,300 --> 00:17:25,180
+by mile, more than 12 years after that
+
+408
+00:17:25,180 --> 00:17:27,480
+quiet goodnight over the South China Sea.
+
+409
+00:17:28,040 --> 00:17:30,980
+Even if the wreckage is never recovered, Flight
+
+410
+00:17:30,980 --> 00:17:33,840
+370 permanently changed how the world flies.
+
+411
+00:17:34,500 --> 00:17:38,600
+Starting in 2025, new international aviation rules require
+
+412
+00:17:38,600 --> 00:17:42,160
+modern commercial aircraft to carry autonomous distress tracking
+
+413
+00:17:42,160 --> 00:17:42,660
+devices.
+
+414
+00:17:43,260 --> 00:17:45,460
+If a plane enters an abnormal state, the
+
+415
+00:17:45,460 --> 00:17:49,180
+system automatically broadcasts its exact location every single
+
+416
+00:17:49,180 --> 00:17:49,500
+minute.
+
+417
+00:17:50,120 --> 00:17:52,740
+And, critically, it cannot be switched off from
+
+418
+00:17:52,740 --> 00:17:53,500
+inside the cockpit.
+
+419
+00:17:54,370 --> 00:17:57,800
+Somewhere beneath four kilometers of freezing water, the
+
+420
+00:17:57,800 --> 00:18:01,380
+fuselage of Niner MMRO still rests in total
+
+421
+00:18:01,380 --> 00:18:01,840
+darkness.
+
+422
+00:18:02,400 --> 00:18:05,040
+Until a sonar beam finally catches the glint
+
+423
+00:18:05,040 --> 00:18:08,600
+of its aluminum skin, Flight 370 remains aviation's
+
+424
+00:18:08,600 --> 00:18:10,060
+greatest unanswered question.
+
+425
+00:18:10,720 --> 00:18:12,820
+A reminder that, even in a world wrapped
+
+426
+00:18:12,820 --> 00:18:16,160
+in satellites and radar, the ocean still knows
+
+427
+00:18:16,160 --> 00:18:16,960
+how to keep a secret.
