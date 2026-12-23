@@ -345,11 +345,11 @@
         }
       },
       layers: [
-        { id: 'sat-base-layer', type: 'raster', source: 'satBase', paint: { 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
-        { id: 'sat-detail-layer', type: 'raster', source: 'satDetail', paint: { 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
-        { id: 'sat-labels-layer', type: 'raster', source: 'satLabels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9 } },
-        { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85 } },
-        { id: 'dark-ref-layer', type: 'raster', source: 'darkRef', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0 } }
+        { id: 'sat-base-layer', type: 'raster', source: 'satBase', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
+        { id: 'sat-detail-layer', type: 'raster', source: 'satDetail', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
+        { id: 'sat-labels-layer', type: 'raster', source: 'satLabels', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.9 } },
+        { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85 } },
+        { id: 'dark-ref-layer', type: 'raster', source: 'darkRef', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0 } }
       ]
     },
     center: [-38, 28], zoom: 1.5, pitch: 0, bearing: -15
@@ -551,16 +551,35 @@
         lastCamKey = camKey;
         map.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing });
         if (IS_SEEK) {
+          const forceDraw = () => {
+            try {
+              if (typeof map._render === 'function') map._render(performance.now());
+              else map.triggerRepaint();
+            } catch (e) { map.triggerRepaint(); }
+          };
+          forceDraw();
           if (!map.areTilesLoaded()) {
-            await new Promise((r) => {
-              const tm = setTimeout(r, 1200);
-              map.once('idle', () => { clearTimeout(tm); r(); });
+            await new Promise((resolve) => {
+              let done = false;
+              const finish = () => {
+                if (done) return;
+                done = true;
+                clearTimeout(tm);
+                map.off('data', onData);
+                map.off('idle', finish);
+                resolve();
+              };
+              const onData = () => {
+                forceDraw();
+                if (map.areTilesLoaded()) finish();
+              };
+              const tm = setTimeout(finish, 3000);
+              map.on('data', onData);
+              map.once('idle', finish);
             });
           }
-          try {
-            if (typeof map._render === 'function') map._render(performance.now());
-            else map.triggerRepaint();
-          } catch (e) { map.triggerRepaint(); }
+          forceDraw();
+          forceDraw();
           const srcCanvas = map.getCanvas();
           const gl = srcCanvas.getContext('webgl2') || srcCanvas.getContext('webgl');
           if (gl) { try { gl.finish(); } catch (e) {} }
