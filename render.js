@@ -690,7 +690,7 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
         '--fps', String(cfg.fps),
         '--duration', clipDurSec.toFixed(3),
         '--query', 'seek2mp4=1',
-        '--seek', 'custom'
+        '--seek', 'custom', '--segment-seconds', 'auto', '--no-composite-transforms'
       ], { stdio: 'inherit' });
       child.on('error', reject);
       child.on('close', (code) => resolve(code));

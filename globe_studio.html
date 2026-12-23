@@ -22,6 +22,12 @@
     filter: contrast(1.07) saturate(0.84) brightness(0.92);
   }
   #map.dimmed { filter: contrast(1.06) saturate(0.42) brightness(0.40); }
+  #map-mirror {
+    position: absolute; inset: 0; width: 1280px; height: 720px;
+    pointer-events: none; z-index: 2; display: none; background: #03060c;
+    filter: contrast(1.07) saturate(0.84) brightness(0.92);
+  }
+  #map-mirror.dimmed { filter: contrast(1.06) saturate(0.42) brightness(0.40); }
   #vignette {
     position: absolute; inset: 0; pointer-events: none; z-index: 5;
     background:
@@ -198,6 +204,7 @@
 </head>
 <body>
   <div id="map"></div>
+  <canvas id="map-mirror" width="1280" height="720"></canvas>
   <div id="vignette"></div>
 
   <svg id="overlay-svg" viewBox="0 0 1280 720">
@@ -306,7 +313,7 @@
     interactive: false,
     attributionControl: false,
     fadeDuration: 0,
-    canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
+    ...(IS_SEEK ? { canvasContextAttributes: { preserveDrawingBuffer: true, antialias: false } } : {}),
     style: {
       version: 8,
       projection: { type: 'globe' },
@@ -544,10 +551,27 @@
         lastCamKey = camKey;
         map.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing });
         if (IS_SEEK) {
+          if (!map.areTilesLoaded()) {
+            await new Promise((r) => {
+              const tm = setTimeout(r, 1200);
+              map.once('idle', () => { clearTimeout(tm); r(); });
+            });
+          }
           try {
             if (typeof map._render === 'function') map._render(performance.now());
             else map.triggerRepaint();
           } catch (e) { map.triggerRepaint(); }
+          const srcCanvas = map.getCanvas();
+          const gl = srcCanvas.getContext('webgl2') || srcCanvas.getContext('webgl');
+          if (gl) { try { gl.finish(); } catch (e) {} }
+          const mir = document.getElementById('map-mirror');
+          if (mir) {
+            mir.style.display = 'block';
+            const mctx = mir.getContext('2d');
+            mctx.fillStyle = '#03060c';
+            mctx.fillRect(0, 0, 1280, 720);
+            mctx.drawImage(srcCanvas, 0, 0, 1280, 720);
+          }
         } else {
           await new Promise((resolve) => {
             let done = false;
@@ -849,8 +873,9 @@
     } else { chEl.style.opacity = '0'; }
 
     const mapDiv = document.getElementById('map');
-    if (anyOverlayOpen) mapDiv.classList.add('dimmed');
-    else mapDiv.classList.remove('dimmed');
+    const mirDiv = document.getElementById('map-mirror');
+    if (anyOverlayOpen) { mapDiv.classList.add('dimmed'); if (mirDiv) mirDiv.classList.add('dimmed'); }
+    else { mapDiv.classList.remove('dimmed'); if (mirDiv) mirDiv.classList.remove('dimmed'); }
 
     // 11. Global fade in/out
     const fadeIn = 1 - clamp(t / 0.55, 0, 1);
