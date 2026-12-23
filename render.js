@@ -472,6 +472,7 @@ async function renderOneChunk(chunkIdx, startFrame, endFrame, tl, cfg) {
 
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const cdp = await page.context().newCDPSession(page);
     page.on('pageerror', (e) => console.log(`[C${chunkIdx}-ERR]`, e.message));
 
     await page.goto(`http://127.0.0.1:${PORT}/globe_studio.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -483,7 +484,7 @@ async function renderOneChunk(chunkIdx, startFrame, endFrame, tl, cfg) {
     await page.evaluate(([s, e]) => window.prewarmRange(s, e), [startT, endT]);
 
     const ffArgs = ['-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(cfg.fps), '-i', '-'];
-    if (!cfg.draft) ffArgs.push('-vf', 'scale=1920:1080:flags=lanczos');
+    if (!cfg.draft) ffArgs.push('-vf', 'scale=1920:1080:flags=bicubic');
     ffArgs.push('-c:v', 'libx264', '-preset', cfg.preset, '-crf', cfg.crf, '-pix_fmt', 'yuv420p', chunkFile);
 
     const ffmpeg = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'ignore', 'ignore'] });
@@ -493,7 +494,8 @@ async function renderOneChunk(chunkIdx, startFrame, endFrame, tl, cfg) {
       const f = startFrame + i;
       const t = f / cfg.fps;
       await page.evaluate((sec) => window.renderAt(sec), t);
-      const buf = await page.screenshot({ type: 'jpeg', quality: cfg.jpegQ });
+      const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: cfg.jpegQ });
+      const buf = Buffer.from(shot.data, 'base64');
       if (!ffmpeg.stdin.write(buf)) {
         await new Promise((r) => ffmpeg.stdin.once('drain', r));
       }
@@ -653,7 +655,7 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
   const cpus = os.cpus().length;
   const maxWorkers = process.env.WORKERS ? parseInt(process.env.WORKERS, 10) : (cpus >= 4 ? 3 : 2);
   const targetChunkFrames = (draft || totalFrames < CHUNK_SEC * cfg.fps)
-    ? Math.max(60, Math.ceil(totalFrames / Math.min(maxWorkers, 2)))
+    ? Math.max(60, Math.ceil(totalFrames / maxWorkers))
     : CHUNK_SEC * cfg.fps;
 
   const chunks = [];

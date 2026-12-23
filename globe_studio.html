@@ -19,9 +19,8 @@
   }
   #map {
     position: absolute; inset: 0; width: 1280px; height: 720px;
-    filter: contrast(1.07) saturate(0.84) brightness(0.92);
   }
-  #map.dimmed { filter: contrast(1.06) saturate(0.42) brightness(0.40); }
+  #map.dimmed { opacity: 0.42; }
   #map-mirror {
     position: absolute; inset: 0; width: 1280px; height: 720px;
     pointer-events: none; z-index: 2; display: none; background: #03060c;
@@ -34,11 +33,7 @@
       radial-gradient(ellipse at center, rgba(0,0,0,0) 46%, rgba(0,0,0,0.74) 100%),
       linear-gradient(180deg, rgba(0,0,0,0.44) 0%, transparent 18%, transparent 76%, rgba(0,0,0,0.74) 100%);
   }
-  #film-grain {
-    position: absolute; inset: 0; pointer-events: none; z-index: 38; opacity: 0.032;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-  }
+  #film-grain { display: none; }
   #overlay-svg {
     position: absolute; inset: 0; width: 1280px; height: 720px;
     pointer-events: none; z-index: 10;
@@ -313,16 +308,11 @@
     interactive: false,
     attributionControl: false,
     fadeDuration: 0,
-    ...(IS_SEEK ? { canvasContextAttributes: { preserveDrawingBuffer: true, antialias: false } } : {}),
+    canvasContextAttributes: IS_SEEK ? { preserveDrawingBuffer: true, antialias: false } : { antialias: false },
     style: {
       version: 8,
       projection: { type: 'globe' },
       sources: {
-        satBase: {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256, maxzoom: 6
-        },
         satDetail: {
           type: 'raster',
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
@@ -345,7 +335,6 @@
         }
       },
       layers: [
-        { id: 'sat-base-layer', type: 'raster', source: 'satBase', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
         { id: 'sat-detail-layer', type: 'raster', source: 'satDetail', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
         { id: 'sat-labels-layer', type: 'raster', source: 'satLabels', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.9 } },
         { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85 } },
@@ -593,7 +582,7 @@
           await new Promise((resolve) => {
             let done = false;
             const finish = () => { if (!done) { done = true; resolve(); } };
-            const tm = setTimeout(finish, 600);
+            const tm = setTimeout(finish, 180);
             map.once('render', () => { clearTimeout(tm); requestAnimationFrame(finish); });
             map.triggerRepaint();
           });
