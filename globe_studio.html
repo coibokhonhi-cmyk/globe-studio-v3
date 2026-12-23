@@ -570,15 +570,13 @@
                 resolve();
               };
               const onData = () => {
-                forceDraw();
                 if (map.areTilesLoaded()) finish();
               };
-              const tm = setTimeout(finish, 3000);
+              const tm = setTimeout(finish, 1400);
               map.on('data', onData);
               map.once('idle', finish);
             });
           }
-          forceDraw();
           forceDraw();
           const srcCanvas = map.getCanvas();
           const gl = srcCanvas.getContext('webgl2') || srcCanvas.getContext('webgl');
@@ -920,8 +918,8 @@
       window.loadTimeline(meta.tl);
       await window.waitMapReady();
       await Promise.race([
-        window.prewarmRange(meta.winStartSec || 0, Math.min(meta.winEndSec || meta.tl.duration, (meta.winStartSec || 0) + 12)),
-        new Promise((r) => setTimeout(r, 5000))
+        window.prewarmRange(meta.winStartSec || 0, meta.winEndSec || meta.tl.duration),
+        new Promise((r) => setTimeout(r, 10000))
       ]);
     })();
     window.seek = (t) => window.renderAt(t + (window.__SEEK_OFFSET || 0));
