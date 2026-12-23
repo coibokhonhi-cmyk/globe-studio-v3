@@ -848,6 +848,28 @@
     const fadeOut = clamp((t - (TIMELINE.duration - 0.65)) / 0.65, 0, 1);
     document.getElementById('fade-black').style.opacity = Math.max(fadeIn, fadeOut).toFixed(3);
   };
+
+  if (location.search.includes('seek2mp4=1')) {
+    window.__SEEK_OFFSET = 0;
+    window.ready = (async () => {
+      const res = await fetch('/__seek_meta.json');
+      const meta = await res.json();
+      window.__SEEK_OFFSET = meta.winStartSec || 0;
+      for (const src of (meta.scripts || [])) {
+        await new Promise((ok) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = ok;
+          s.onerror = ok;
+          document.head.appendChild(s);
+        });
+      }
+      window.loadTimeline(meta.tl);
+      await window.waitMapReady();
+      await window.prewarmRange(meta.winStartSec || 0, meta.winEndSec || meta.tl.duration);
+    })();
+    window.seek = (t) => window.renderAt(t + (window.__SEEK_OFFSET || 0));
+  }
 </script>
 </body>
 </html>

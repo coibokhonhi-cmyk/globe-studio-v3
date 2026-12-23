@@ -75,10 +75,17 @@ const MIME = {
   '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'
 };
 
+let SEEK_META = null;
+
 function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
+      if (cleanUrl === '/__seek_meta.json') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(SEEK_META || {}));
+        return;
+      }
       const relPath = cleanUrl === '/' ? 'globe_studio.html' : cleanUrl.replace(/^\/+/, '');
       const fullPath = path.join(ROOT, relPath);
       if (!fullPath.startsWith(ROOT) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
@@ -260,6 +267,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
   let curCam = { lat: 28, lng: -38, zoom: 1.5, pitch: 0, bearing: -15 };
   let maxT = 12;
   let draftCfg = null;
+  let engine = 'playwright';
 
   const pushSfx = (names, timeSec, vol, auto) => {
     const found = findFirstSfx(names);
@@ -287,6 +295,8 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
+    const em = line.match(/^#?\s*ENGINE\s+(\S+)$/i);
+    if (em) { engine = em[1].toLowerCase(); continue; }
     const dm = line.match(/^#?\s*DRAFT(?:\s+(\d+(?:\.\d+)?))?(?:\s+(\d+(?:\.\d+)?))?$/i);
     if (dm) {
       draftCfg = {
@@ -426,7 +436,7 @@ function parseGlobeScript(text, allImgs, bgmFiles) {
     bgmEvents.push({ action: 'play', file: bgmFiles[0].path, ms: 0, vol: 0.18, fade: 1.5 });
   }
   tl.duration = Math.ceil(maxT + 1.5);
-  return { tl, sfxCues: dedupeSfxCues(sfxCues), ambEvents, bgmEvents, draftCfg, missingSfx: Array.from(missingSfx) };
+  return { tl, sfxCues: dedupeSfxCues(sfxCues), ambEvents, bgmEvents, draftCfg, engine, missingSfx: Array.from(missingSfx) };
 }
 
 function buildSegments(events, totalMs) {
@@ -607,7 +617,7 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
 
   const server = await startServer();
   const { useCustomScript, scriptText, voFile, bgmFiles, allImgs } = findInputAssets();
-  const { tl, sfxCues, ambEvents, bgmEvents, draftCfg, missingSfx } = parseGlobeScript(scriptText, allImgs, bgmFiles);
+  const { tl, sfxCues, ambEvents, bgmEvents, draftCfg, engine, missingSfx } = parseGlobeScript(scriptText, allImgs, bgmFiles);
   const voDur = getMediaDurationSec(voFile);
   if (voDur > tl.duration) tl.duration = Math.ceil(voDur + 1.5);
 
@@ -654,23 +664,52 @@ function mixFinalAudio({ durationSec, winStartSec, voFile, voDur, bgmSegments, a
 
   console.log(`[1/4] Globe Studio v3.1 | ${draft ? 'DRAFT 720p/12fps' : 'FINAL 1080p/24fps'} | ${useCustomScript ? 'input/script.txt' : 'Test 32s'} | ${winStartSec.toFixed(1)}s->${winEndSec.toFixed(1)}s (${totalFrames} frames) | ${chunks.length} goi | ${workers} luong | CRF ${cfg.crf}`);
 
-  const results = new Array(chunks.length);
-  let nextIdx = 0;
-  async function workerLoop() {
-    while (true) {
-      const i = nextIdx++;
-      if (i >= chunks.length) break;
-      const ch = chunks[i];
-      results[i] = await renderOneChunk(ch.idx, ch.s, ch.e, tl, cfg);
+  const useSeek = process.env.ENGINE === 'seek2mp4' || engine === 'seek2mp4';
+  if (useSeek) {
+    console.log(`[1/4] ENGINE: seek2mp4 | ${clipDurSec.toFixed(1)}s @ ${cfg.fps}fps (1280x720)`);
+    SEEK_META = {
+      tl, winStartSec, winEndSec,
+      scripts: getSceneScripts().map((p) => '/' + path.relative(ROOT, p).replace(/\\/g, '/'))
+    };
+    if (!fs.existsSync(path.join(ROOT, 'node_modules', 'seek2mp4'))) {
+      console.log('[seek2mp4] Dang cai seek2mp4...');
+      const inst = spawnSync('npm', ['install', '--no-save', 'seek2mp4'], { stdio: 'inherit' });
+      if (inst.status !== 0) throw new Error('Loi cai seek2mp4');
     }
-  }
-  await Promise.all(Array.from({ length: workers }, () => workerLoop()));
+    console.log('[seek2mp4] Dang chay setup...');
+    const stp = spawnSync('npx', ['seek2mp4', 'setup'], { stdio: 'inherit' });
+    if (stp.status !== 0) throw new Error('Loi seek2mp4 setup');
 
-  console.log('[2/4] Ghep cac goi video...');
-  const concatFile = path.join(TMP_ROOT, 'concat.txt');
-  fs.writeFileSync(concatFile, results.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'));
-  const catRes = spawnSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', concatFile, '-c', 'copy', RAW_FILE], { stdio: 'inherit' });
-  if (catRes.status !== 0) throw new Error('Loi ghep goi video');
+    const url = `http://127.0.0.1:${PORT}/globe_studio.html?seek2mp4=1`;
+    console.log('[2/4] Dang render bang seek2mp4...');
+    const run = spawnSync('npx', [
+      'seek2mp4', 'render', url,
+      '-o', RAW_FILE,
+      '--width', '1280', '--height', '720',
+      '--fps', String(cfg.fps),
+      '--duration', clipDurSec.toFixed(3),
+      '--load-timeout', '60000'
+    ], { stdio: 'inherit' });
+    if (run.status !== 0) throw new Error('Loi seek2mp4 render');
+  } else {
+    const results = new Array(chunks.length);
+    let nextIdx = 0;
+    async function workerLoop() {
+      while (true) {
+        const i = nextIdx++;
+        if (i >= chunks.length) break;
+        const ch = chunks[i];
+        results[i] = await renderOneChunk(ch.idx, ch.s, ch.e, tl, cfg);
+      }
+    }
+    await Promise.all(Array.from({ length: workers }, () => workerLoop()));
+
+    console.log('[2/4] Ghep cac goi video...');
+    const concatFile = path.join(TMP_ROOT, 'concat.txt');
+    fs.writeFileSync(concatFile, results.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'));
+    const catRes = spawnSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', concatFile, '-c', 'copy', RAW_FILE], { stdio: 'inherit' });
+    if (catRes.status !== 0) throw new Error('Loi ghep goi video');
+  }
   server.close();
 
   console.log('[3/4] Tron am thanh (VO headroom + BGM ducking + SFX can bang)...');
