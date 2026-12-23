@@ -300,11 +300,13 @@
     zones: [], photos: [], presses: [], quotes: [], stats: [], scenes: []
   };
 
+  const IS_SEEK = location.search.includes('seek2mp4=1');
   const map = new maplibregl.Map({
     container: 'map',
     interactive: false,
     attributionControl: false,
     fadeDuration: 0,
+    canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
     style: {
       version: 8,
       projection: { type: 'globe' },
@@ -541,13 +543,20 @@
       if (camKey !== lastCamKey || layerChanged) {
         lastCamKey = camKey;
         map.jumpTo({ center: [c.lng, c.lat], zoom: c.zoom, pitch: c.pitch, bearing: c.bearing });
-        await new Promise((resolve) => {
-          let done = false;
-          const finish = () => { if (!done) { done = true; resolve(); } };
-          const tm = setTimeout(finish, 600);
-          map.once('render', () => { clearTimeout(tm); requestAnimationFrame(finish); });
-          map.triggerRepaint();
-        });
+        if (IS_SEEK) {
+          try {
+            if (typeof map._render === 'function') map._render(performance.now());
+            else map.triggerRepaint();
+          } catch (e) { map.triggerRepaint(); }
+        } else {
+          await new Promise((resolve) => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(); } };
+            const tm = setTimeout(finish, 600);
+            map.once('render', () => { clearTimeout(tm); requestAnimationFrame(finish); });
+            map.triggerRepaint();
+          });
+        }
       }
     }
 
