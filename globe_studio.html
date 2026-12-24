@@ -337,7 +337,7 @@
       layers: [
         { id: 'sat-detail-layer', type: 'raster', source: 'satDetail', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.22, 'raster-contrast': 0.12, 'raster-brightness-max': 0.90 } },
         { id: 'sat-labels-layer', type: 'raster', source: 'satLabels', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.9 } },
-        { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85 } },
+        { id: 'dark-base-layer', type: 'raster', source: 'darkBase', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-contrast': 0.16, 'raster-brightness-max': 0.85, 'raster-brightness-min': 0.14, 'raster-contrast': 0.28 } },
         { id: 'dark-ref-layer', type: 'raster', source: 'darkRef', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0 } }
       ]
     },
@@ -885,6 +885,39 @@
 
     // 11. Global fade in/out
     const fadeIn = 1 - clamp(t / 0.55, 0, 1);
+    
+    const sceneHost = document.getElementById('scene-host');
+    if (sceneHost && Array.isArray(TIMELINE.scenes)) {
+      const activeScenes = {};
+      for (const sc of TIMELINE.scenes) {
+        const scStart = sc.start ?? sc.time ?? 0;
+        const scEnd = (sc.end === null || sc.end === undefined) ? TIMELINE.duration : sc.end;
+        if (t >= scStart && t <= scEnd) {
+          const key = String(sc.name || sc.scene || sc.id || '').toLowerCase();
+          if (key) activeScenes[key] = { sc, scStart };
+        }
+      }
+      for (const key of Object.keys(sceneEls)) {
+        if (!activeScenes[key]) {
+          if (sceneEls[key] && sceneEls[key].parentNode) sceneEls[key].parentNode.removeChild(sceneEls[key]);
+          delete sceneEls[key];
+        }
+      }
+      for (const [key, item] of Object.entries(activeScenes)) {
+        const def = (window.GLOBE_SCENES && window.GLOBE_SCENES[key]) || (window.CUSTOM_SCENES && window.CUSTOM_SCENES[key]);
+        if (!def) continue;
+        let box = sceneEls[key];
+        if (!box) {
+          box = document.createElement('div');
+          box.style.cssText = 'position:absolute;inset:0;width:1280px;height:720px;';
+          sceneHost.appendChild(box);
+          sceneEls[key] = box;
+        }
+        const localT = Math.max(0, t - item.scStart);
+        if (typeof def.render === 'function') def.render(box, localT, item.sc.args || [], item.sc);
+        else if (typeof def === 'function') def(box, localT, item.sc.args || [], item.sc);
+      }
+    }
     const fadeOut = clamp((t - (TIMELINE.duration - 0.65)) / 0.65, 0, 1);
     document.getElementById('fade-black').style.opacity = Math.max(fadeIn, fadeOut).toFixed(3);
   };
